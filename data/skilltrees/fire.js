@@ -1,0 +1,28 @@
+export default {
+  focus: { schaden: 1.15, flaeche: 1.1 },
+  names: {
+    tempo: ['Funkenflug', 'Rastlose Glut', 'Zündstoß', 'Lauffeuer', 'Doppelfunke', 'Titanenhetze', 'Herz des Hochofens', 'Dreifacher Flammenstoß'],
+    schaden: ['Heiße Kohlen', 'Glutherz', 'Verdichtete Flamme', 'Schmelzpunkt', 'Aschenurteil', 'Kolossfeuer', 'Weiße Hitze', 'Sonnenfaust'],
+    intelligenz: ['Lodernder Geist', 'Flammenauge', 'Stichflamme', 'Feuereifer', 'Jagdfieber', 'Schneidbrenner', 'Drachenverstand', 'Doppelte Sonne'],
+    flaeche: ['Streuglut', 'Funkenregen', 'Weite Flammen', 'Gabelfeuer', 'Kesselglut', 'Feuersturm', 'Flammenmeer', 'Dreizack der Glut'],
+    kontrolle: ['Beißender Rauch', 'Rauchschleier', 'Schwelbrand', 'Rauchjagd', 'Blendblitz', 'Zäher Qualm', 'Aschewand', 'Rauchkessel'],
+  },
+  special: [
+    { id: 'verbrennung', name: 'Verbrennung', root: ['Entzünden', { burn: 1, burnDmg: .15, burnDur: 3 }],
+      A: ['Heißere Flammen', 'burnDmg', .02, .005], B: ['Langer Brand', 'burnDur', .2, .05], C: ['Verkohlte Haut', 'burnVuln', .02, .005], D: ['Auflodern', 'burnCrit', .03, .01],
+      E: ['Riesenbrand', 'burnBoss', .08, .03], F: ['Überspringende Glut', 'burnSpread', .15, .05],
+      M1: ['Phosphorherz', { burnDmg: .08, burnDur: 1 }], M2: ['Feuerfraß', { burnVuln: .06, burnCrit: .08 }], END: ['Ewige Flamme', { burnEnd: 1 }] },
+    { id: 'explosion', name: 'Feuerexplosion', root: ['Berstende Kugel', { boom: 1, boomDmg: .25, boomRadius: .9 }],
+      A: ['Sprengkraft', 'boomDmg', .03, .01], B: ['Druckwelle', 'boomRadius', .05, .01], C: ['Kernschmelze', 'boomCenter', .03, .005], D: ['Donnerschlag', 'boomStun', .02, .005],
+      E: ['Rüstung sprengen', 'boomArmor', .04, .01], F: ['Kettenzünder', 'boomKill', .02, .005],
+      M1: ['Vulkanpulver', { boomDmg: .12, boomRadius: .1 }], M2: ['Bebende Erde', { boomCenter: .08, boomStun: .05 }], END: ['Supernova', { boomEnd: 1 }] },
+    { id: 'glutpfad', name: 'Glutpfad', root: ['Brennender Boden', { ground: 1, groundDmg: .28, groundDur: 2.5, groundRadius: .7 }],
+      A: ['Glühende Erde', 'groundDmg', .03, .008], B: ['Nachglühen', 'groundDur', .2, .05], C: ['Breite Spur', 'groundRadius', .04, .01], D: ['Zähe Lava', 'groundSlow', .02, .005],
+      E: ['Rasche Spur', 'groundCd', .05, .02], F: ['Aufbrechender Boden', 'groundBurst', .15, .05],
+      M1: ['Magmaader', { groundDmg: .08, groundRadius: .1 }], M2: ['Erstarrende Schlacke', { groundSlow: .05, groundDur: 1 }], END: ['Weltenbrand', { groundEnd: 1 }] },
+    { id: 'inferno', name: 'Inferno', root: ['Feuerwelle', { inferno: 1, infernoDmg: 1.5 }],
+      A: ['Entfesselte Hitze', 'infernoDmg', .2, .05], B: ['Schneller Atem', 'infernoCd', .03, .01], C: ['Weiter Horizont', 'infernoRange', .03, .01], D: ['Schockhitze', 'infernoStun', .1, .02],
+      E: ['Versengt', 'infernoVuln', .05, .015], F: ['Opferglut', 'infernoKill', .15, .05],
+      M1: ['Drachenlunge', { infernoDmg: .8, infernoCd: .06 }], M2: ['Feuerring', { infernoRange: .1, infernoStun: .2 }], END: ['Zorn des Phönix', { infernoEnd: 1 }] },
+  ],
+};

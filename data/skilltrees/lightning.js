@@ -1,0 +1,28 @@
+export default {
+  focus: { intelligenz: 1.2, kontrolle: .9 },
+  names: {
+    tempo: ['Statik', 'Spannung', 'Gewitterfront', 'Entladungsrausch', 'Doppelblitz', 'Titanengewitter', 'Herz des Gewitters', 'Dreifacher Einschlag'],
+    schaden: ['Hochspannung', 'Starkstrom', 'Gebündelter Strom', 'Leitfähigkeit', 'Letzter Funke', 'Himmelszorn', 'Millionen Volt', 'Götterblitz'],
+    intelligenz: ['Geistesblitz', 'Zielsuche', 'Spannungsspitze', 'Überschwang', 'Gelähmte Beute', 'Durchschlag', 'Auge des Sturms', 'Doppelschlag des Himmels'],
+    flaeche: ['Streuentladung', 'Funkenfeld', 'Weites Feld', 'Verzweigung', 'Leitende Menge', 'Gewitterkraft', 'Flächenblitz', 'Dreizack des Himmels'],
+    kontrolle: ['Kribbeln', 'Taube Glieder', 'Nachbeben', 'Wehrlose Beute', 'Muskelkrampf', 'Dauerstrom', 'Nervenbrand', 'Statisches Feld'],
+  },
+  special: [
+    { id: 'kettenblitz', name: 'Kettenblitz', root: ['Überspringen', { chain: 1, chainDmg: .5, chainJumps: 1, chainRange: 1.8 }],
+      A: ['Starke Ketten', 'chainDmg', .02, .005], B: ['Längere Kette', 'chainJumps', .2, .05], C: ['Weiter Sprung', 'chainRange', .08, .02], D: ['Wacher Funke', 'chainCrit', .02, .005],
+      E: ['Lähmende Kette', 'chainSlow', .03, .01], F: ['Metallsucher', 'chainShield', .08, .03],
+      M1: ['Verkettung', { chainJumps: 1, chainDmg: .06 }], M2: ['Blitzbogen', { chainRange: .3, chainCrit: .05 }], END: ['Endlose Kette', { chainEnd: 1 }] },
+    { id: 'ueberladung', name: 'Überladung', root: ['Aufladen', { overload: 1, overloadDmg: 1.2 }],
+      A: ['Mehr Spannung', 'overloadDmg', .12, .04], B: ['Kurzer Weg', 'overloadHits', .15, .05], C: ['Entladungsfeld', 'overloadArea', .06, .02], D: ['Lähmschlag', 'overloadStun', .06, .02],
+      E: ['Nachschwung', 'overloadHaste', .06, .02], F: ['Durchbruch', 'overloadPen', .08, .03],
+      M1: ['Kondensator', { overloadDmg: .5, overloadHits: .75 }], M2: ['Kugelblitz', { overloadArea: .15, overloadStun: .1 }], END: ['Kritische Masse', { overloadEnd: 1 }] },
+    { id: 'schock', name: 'Schock', root: ['Elektroschock', { shock: 1, shockChance: .06, shockDur: .5 }],
+      A: ['Höhere Ladung', 'shockChance', .008, .002], B: ['Lange Lähmung', 'shockDur', .04, .01], C: ['Schmerzimpuls', 'shockDmg', .1, .04], D: ['Übertragung', 'shockArea', .06, .02],
+      E: ['Offene Nerven', 'shockVuln', .05, .015], F: ['Kolossschock', 'shockBoss', .1, .03],
+      M1: ['Nervensturm', { shockChance: .03, shockDur: .15 }], M2: ['Lichtbogen', { shockDmg: .3, shockArea: .1 }], END: ['Kurzschluss', { shockEnd: 1 }] },
+    { id: 'blitzsturm', name: 'Blitzsturm', root: ['Sturmruf', { storm: 1, stormDmg: .9, stormCount: 3 }],
+      A: ['Himmelskraft', 'stormDmg', .08, .02], B: ['Dichte Wolken', 'stormCount', .3, .05], C: ['Rasches Gewitter', 'stormCd', .03, .01], D: ['Grollender Donner', 'stormStun', .04, .01],
+      E: ['Weite Front', 'stormRange', .05, .01], F: ['Titanenruf', 'stormBoss', .1, .03],
+      M1: ['Wolkenbruch', { stormCount: 1, stormDmg: .25 }], M2: ['Sturmauge', { stormCd: .08, stormStun: .08 }], END: ['Zorn des Himmels', { stormEnd: 1 }] },
+  ],
+};

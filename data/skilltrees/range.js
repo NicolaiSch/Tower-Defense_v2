@@ -1,0 +1,28 @@
+export default {
+  support: true, focus: { flaeche: 1.25 },
+  names: {
+    tempo: ['Frühwarnung', 'Bereitschaft', 'Vorposten', 'Weiter spähen', 'Zweites Signal', 'Großwild', 'Signalfeuer', 'Dreifaches Signal'],
+    schaden: ['Höhenvorteil', 'Von oben', 'Schwerkraft', 'Steiler Winkel', 'Letzter Meter', 'Weites Wild', 'Hohe Zinne', 'Sturz aus der Höhe'],
+    intelligenz: ['Überblick', 'Peilung', 'Ruhiger Abzug', 'Feuerfreude', 'Erfasstes Ziel', 'Feine Peilung', 'Kartenkunde', 'Doppelte Peilung'],
+    flaeche: ['Streufeuer', 'Breite Garbe', 'Erweiterter Horizont', 'Zweite Peilung', 'Dichte Reihen', 'Schwere Garbe', 'Panorama', 'Weiterer Horizont'],
+    kontrolle: ['Sperrfeuer', 'Niederhalten', 'Dauerfeuer', 'Festgesetzt', 'Schreckschuss', 'Lange Sperre', 'Sperrgürtel', 'Niemandsland'],
+  },
+  special: [
+    { id: 'fernwirkung', name: 'Fernwirkung', root: ['Längerer Arm', { auraPower: .04 }],
+      A: ['Fernere Ziele', 'auraPower', .01, .002], B: ['Fallkraft', 'damage', .015, .0025], C: ['Ruhiges Ziel', 'critChance', .008, .002], D: ['Steilschuss', 'armorPen', .02, .005],
+      E: ['Weite Einschläge', 'areaSize', .03, .01], F: ['Bossvisier', 'vsBoss', .04, .01],
+      M1: ['Sternwarte', { auraPower: .035, damage: .04 }], M2: ['Geeichtes Visier', { critChance: .03, armorPen: .05 }], END: ['Grenzenlos', { extraShots: 1 }] },
+    { id: 'feld', name: 'Ausgedehntes Feld', root: ['Geweitetes Feld', { auraRadius: .3 }],
+      A: ['Weiteres Feld', 'auraRadius', .09, .02], B: ['Mittelpunkt', 'coreBonus', .02, .005], C: ['Kurze Wege', 'auraDiscount', .012, .002], D: ['Reger Austausch', 'atkSpeed', .01, .002],
+      E: ['Langer Bann', 'ccDuration', .04, .01], F: ['Schwerer Boden', 'enemySlow', .02, .005],
+      M1: ['Leuchtturm', { auraRadius: .35, coreBonus: .05 }], M2: ['Versorgungsnetz', { auraDiscount: .04, atkSpeed: .04 }], END: ['Netz der Ferne', { wideEnd: 1 }] },
+    { id: 'fernschlag', name: 'Fernschlag', root: ['Weiter Schlag', { far: 1, farDmg: .1 }],
+      A: ['Härtere Fernschläge', 'farDmg', .02, .005], B: ['Fernes Auge', 'farCrit', .012, .003], C: ['Frühe Ferne', 'farNear', .02, .005], D: ['Ferne Vernichtung', 'farCritDmg', .04, .01],
+      E: ['Fernbohrer', 'farPen', .04, .01], F: ['Ferne Fessel', 'farSlow', .03, .01],
+      M1: ['Scharfschützen', { farDmg: .08, farCrit: .03 }], M2: ['Ballistik', { farCritDmg: .12, farNear: .05 }], END: ['Markierte Beute', { farEnd: 1 }] },
+    { id: 'reichweitenimpuls', name: 'Reichweitenimpuls', root: ['Weitblick-Impuls', { pulse: 1, pulsePower: .15, pulseDur: 3 }],
+      A: ['Starker Weitblick', 'pulsePower', .02, .005], B: ['Langer Weitblick', 'pulseDur', .15, .05], C: ['Rascher Weitblick', 'pulseCd', .03, .01], D: ['Wuchtiger Weitblick', 'pulseDmg', .015, .005],
+      E: ['Eiliger Weitblick', 'pulseSpeed', .015, .005], F: ['Ferne Welle', 'pulseSlow', .05, .015],
+      M1: ['Lichtstrahl', { pulsePower: .08, pulseDur: .75 }], M2: ['Signalkette', { pulseCd: .08, pulseDmg: .05 }], END: ['Blick der Götter', { pulseEnd: 1 }] },
+  ],
+};

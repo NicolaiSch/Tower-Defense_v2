@@ -1,0 +1,28 @@
+export default {
+  support: true, focus: { tempo: 1.3 },
+  names: {
+    tempo: ['Zahnrad', 'Schneller Takt', 'Vorlauf', 'Mitnehmer', 'Doppeltakt', 'Wettlauf', 'Großes Uhrwerk', 'Dreitakt'],
+    schaden: ['Schwungmasse', 'Kinetik', 'Schweres Pendel', 'Feinmechanik', 'Letzte Stunde', 'Alte Uhr', 'Bewegungsenergie', 'Glockenschlag'],
+    intelligenz: ['Taktgefühl', 'Rechter Moment', 'Entscheidende Sekunde', 'Fluss', 'Stillstand nutzen', 'Zwischen den Zahnrädern', 'Voraussicht', 'Zeitecho'],
+    flaeche: ['Zeitwellen', 'Kreise der Zeit', 'Weites Zifferblatt', 'Zweiter Zeiger', 'Gedränge', 'Zeitbeben', 'Große Stunde', 'Dritter Zeiger'],
+    kontrolle: ['Zäher Moment', 'Gedehnte Zeit', 'Lange Minute', 'Stehende Ziele', 'Aussetzer', 'Zeitschleife', 'Sand im Getriebe', 'Gebremste Welt'],
+  },
+  special: [
+    { id: 'beschleunigung', name: 'Beschleunigung', root: ['Übersetzung', { auraPower: .04 }],
+      A: ['Höherer Gang', 'auraPower', .01, .002], B: ['Schnellstart', 'rushSpeed', .03, .01], C: ['Weiterdrehen', 'killHaste', .025, .005], D: ['Doppelte Feder', 'doubleShot', .01, .002],
+      E: ['Bosshatz', 'bossHaste', .04, .01], F: ['Kritischer Takt', 'critHaste', .04, .01],
+      M1: ['Schwungrad', { auraPower: .035, rushSpeed: .05 }], M2: ['Gespannte Feder', { doubleShot: .03, killHaste: .05 }], END: ['Überdrehtes Uhrwerk', { abilityCd: .3 }] },
+    { id: 'zeitfeld', name: 'Zeitfeld', root: ['Feld der Zeit', { auraRadius: .25 }],
+      A: ['Größeres Feld', 'auraRadius', .08, .015], B: ['Schnelle Rückkehr', 'abilityCd', .02, .005], C: ['Gedehnter Bann', 'ccDuration', .03, .01], D: ['Zentrum der Zeit', 'coreBonus', .02, .005],
+      E: ['Zähe Luft', 'enemySlow', .02, .005], F: ['Zeit ist Gold', 'auraDiscount', .015, .005],
+      M1: ['Zeitblase', { auraRadius: .3, abilityCd: .05 }], M2: ['Raumfalte', { ccDuration: .1, coreBonus: .05 }], END: ['Zeitriss', { timeEnd: 1 }] },
+    { id: 'anlauf', name: 'Anlauf', root: ['In Fahrt kommen', { ramp: 1, rampBonus: .012, rampStacks: 5 }],
+      A: ['Steigendes Tempo', 'rampBonus', .0015, .0005], B: ['Höchster Gang', 'rampStacks', 1, 0], C: ['Ausrollen', 'rampDur', .15, .05], D: ['Wucht der Fahrt', 'rampDmg', .003, .0005],
+      E: ['Fokus im Lauf', 'rampCrit', .002, .0005], F: ['Überholen', 'doubleShot', .015, .005],
+      M1: ['Rasende Räder', { rampStacks: 3, rampBonus: .004 }], M2: ['Unaufhaltsam', { rampDmg: .006, rampDur: .5 }], END: ['Volle Fahrt', { rampEnd: 1 }] },
+    { id: 'zeitimpuls', name: 'Zeitimpuls', root: ['Zeitsprung', { pulse: 1, pulsePower: .15, pulseDur: 3 }],
+      A: ['Starker Sprung', 'pulsePower', .02, .005], B: ['Langer Sprung', 'pulseDur', .15, .05], C: ['Häufiger Sprung', 'pulseCd', .03, .01], D: ['Schwungkraft', 'pulseDmg', .015, .005],
+      E: ['Lichter Moment', 'pulseCrit', .015, .005], F: ['Stockende Zeit', 'pulseSlow', .05, .015],
+      M1: ['Zeitraffer', { pulsePower: .08, pulseDur: .75 }], M2: ['Sekundenglück', { pulseCd: .08, pulseDmg: .05 }], END: ['Stunde Null', { pulseEnd: 1 }] },
+  ],
+};

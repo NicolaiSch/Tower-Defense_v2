@@ -1,0 +1,28 @@
+export default {
+  support: true, focus: { intelligenz: 1.3 },
+  names: {
+    tempo: ['Schnelles Auge', 'Wacher Blick', 'Erster Blick', 'Nächstes Ziel', 'Doppelblick', 'Große Beute', 'Adlerherz', 'Dreifacher Blick'],
+    schaden: ['Wunder Punkt', 'Gezielte Kraft', 'Scharfe Spitze', 'Lücke im Panzer', 'Todesstoß', 'Verwundbarer Riese', 'Schwachpunktlehre', 'Meisterstoß'],
+    intelligenz: ['Scharfsinn', 'Sicherer Blick', 'Tiefer Schnitt', 'Jagdtrieb', 'Festes Ziel', 'Nadelstich', 'Meisterauge', 'Doppelter Schnitt'],
+    flaeche: ['Streublick', 'Splitterwirkung', 'Weites Sichtfeld', 'Zweites Ziel', 'Blick für die Menge', 'Große Schnitte', 'Rundumblick', 'Weiteres Ziel'],
+    kontrolle: ['Lähmender Blick', 'Starre', 'Langer Blick', 'Gestelltes Wild', 'Blendung', 'Bannender Blick', 'Hypnose', 'Blick der Medusa'],
+  },
+  special: [
+    { id: 'praezision', name: 'Präzision', root: ['Ruhige Hand', { auraPower: .025 }],
+      A: ['Ruhiger Atem', 'auraPower', .006, .001], B: ['Bossjäger', 'critBoss', .02, .005], C: ['Fallensteller', 'critControlled', .02, .005], D: ['Spitze Klinge', 'critPen', .04, .01],
+      E: ['Fluss der Jagd', 'critHaste', .04, .01], F: ['Hinterhalt', 'critHealthy', .03, .01],
+      M1: ['Kristalllinse', { auraPower: .02, critBoss: .04 }], M2: ['Kalte Berechnung', { critControlled: .05, critPen: .1 }], END: ['Unfehlbar', { critEvery: 1 }] },
+    { id: 'vernichtung', name: 'Vernichtender Treffer', root: ['Tödliche Wucht', { critDamage: .15 }],
+      A: ['Vernichtung', 'critDamage', .05, .01], B: ['Klaffende Wunde', 'critBleed', .03, .01], C: ['Doppelte Vernichtung', 'superCrit', .015, .005], D: ['Splitternde Wucht', 'critSplash', .04, .01],
+      E: ['Betäubende Wucht', 'critStun', .03, .01], F: ['Gnadenstoß', 'critExecute', .08, .03],
+      M1: ['Blutmond', { critDamage: .2, critBleed: .08 }], M2: ['Nachbeben', { critSplash: .1, superCrit: .04 }], END: ['Auslöschung', { critMaxHp: .02 }] },
+    { id: 'weitsicht', name: 'Weitsicht', root: ['Weiter Blick', { auraRadius: .25 }],
+      A: ['Weites Auge', 'auraRadius', .08, .015], B: ['Fernglas', 'range', .01, .002], C: ['Auge der Mitte', 'coreBonus', .02, .005], D: ['Klare Sicht', 'critDamage', .03, .005],
+      E: ['Kluge Planung', 'auraDiscount', .015, .005], F: ['Großes Bild', 'areaSize', .03, .01],
+      M1: ['Spähturm', { auraRadius: .3, range: .03 }], M2: ['Drittes Auge', { coreBonus: .05, critDamage: .1 }], END: ['Vernetzter Blick', { wideEnd: 1 }] },
+    { id: 'fokus', name: 'Fokus', root: ['Fixieren', { focus: 1, focusBonus: .012, focusStacks: 4 }],
+      A: ['Tiefer Fokus', 'focusBonus', .0015, .0005], B: ['Langer Fokus', 'focusStacks', 1, 0], C: ['Wachsende Wut', 'focusDmg', .004, .001], D: ['Umsicht', 'focusKeep', .06, .02],
+      E: ['Bohrender Blick', 'focusPen', .006, .002], F: ['Reifender Schnitt', 'focusCritDmg', .01, .0025],
+      M1: ['Tunnelblick', { focusStacks: 2, focusBonus: .004 }], M2: ['Unbeirrbar', { focusDmg: .008, focusKeep: .15 }], END: ['Absoluter Fokus', { focusEnd: 1 }] },
+  ],
+};

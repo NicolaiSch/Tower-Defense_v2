@@ -1,0 +1,28 @@
+export default {
+  support: true, focus: { schaden: 1.3 },
+  names: {
+    tempo: ['Kampfruf', 'Antrieb', 'Erster Schlag', 'Siegesrausch', 'Doppelter Wille', 'Riesenjagd', 'Trommel des Krieges', 'Dreifacher Wille'],
+    schaden: ['Zuspruch', 'Gemeinsame Kraft', 'Schwere Waffen', 'Panzerbrecher', 'Gnadenlos', 'Riesentöter', 'Banner der Stärke', 'Hammer des Bundes'],
+    intelligenz: ['Klarer Wille', 'Geschulter Blick', 'Harte Schläge', 'Kampfeslust', 'Ausnutzen', 'Schwachstelle', 'Kriegskunst', 'Zweifacher Wille'],
+    flaeche: ['Wuchtwelle', 'Breite Schläge', 'Großes Banner', 'Zweiter Hieb', 'Getümmel', 'Erschütterung', 'Schlachtfeld', 'Ausgreifende Kraft'],
+    kontrolle: ['Einschüchtern', 'Schwere Glieder', 'Anhaltende Furcht', 'Nachsetzen', 'Betäubender Schlag', 'Eiserne Fessel', 'Furcht einflößen', 'Bannkreis der Furcht'],
+  },
+  special: [
+    { id: 'kraftfeld', name: 'Kraftfeld', root: ['Verdichtetes Feld', { auraPower: .05 }],
+      A: ['Dichteres Feld', 'auraPower', .012, .002], B: ['Durchdringung', 'armorPen', .02, .005], C: ['Bossbrecher', 'vsBoss', .03, .005], D: ['Schwere Ladung', 'flatDamage', .3, .1],
+      E: ['Vollstrecker', 'execute', .05, .015], F: ['Erstschlag', 'healthy', .05, .015],
+      M1: ['Kraftknoten', { auraPower: .04, armorPen: .05 }], M2: ['Kriegskern', { vsBoss: .08, flatDamage: .8 }], END: ['Reine Kraft', { trueDmg: .1 }] },
+    { id: 'weite', name: 'Weite Aura', root: ['Ausdehnung', { auraRadius: .25 }],
+      A: ['Weiter Kreis', 'auraRadius', .08, .015], B: ['Kernzone', 'coreBonus', .02, .005], C: ['Große Wirkung', 'areaSize', .02, .005], D: ['Getragene Kraft', 'auraPower', .005, .001],
+      E: ['Fester Bann', 'ccDuration', .04, .01], F: ['Gemeinsame Werkstatt', 'auraDiscount', .015, .005],
+      M1: ['Leuchtfeuer', { auraRadius: .3, coreBonus: .05 }], M2: ['Festungskern', { auraPower: .02, areaSize: .05 }], END: ['Netz der Macht', { wideEnd: 1 }] },
+    { id: 'resonanz', name: 'Resonanz', root: ['Gleichklang', { reso: 1, resoDmg: .025 }],
+      A: ['Einklang', 'resoDmg', .004, .001], B: ['Schnelle Schwingung', 'resoSpeed', .004, .001], C: ['Scharfer Ton', 'resoCrit', .003, .0005], D: ['Weiter Klang', 'resoRange', .004, .001],
+      E: ['Obertöne', 'resoCritDmg', .015, .005], F: ['Nachhall', 'resoDot', .015, .005],
+      M1: ['Akkord', { resoDmg: .015, resoSpeed: .01 }], M2: ['Harmonie', { resoCrit: .01, resoRange: .01 }], END: ['Lied der Elemente', { resoEnd: 1 }] },
+    { id: 'kraftimpuls', name: 'Kraftimpuls', root: ['Impuls', { pulse: 1, pulsePower: .15, pulseDur: 3 }],
+      A: ['Starker Impuls', 'pulsePower', .02, .005], B: ['Langer Impuls', 'pulseDur', .15, .05], C: ['Rascher Impuls', 'pulseCd', .03, .01], D: ['Mitreißend', 'pulseSpeed', .015, .005],
+      E: ['Scharfer Impuls', 'pulseCrit', .015, .005], F: ['Druckwelle', 'pulseSlow', .05, .015],
+      M1: ['Herzschlag', { pulsePower: .08, pulseDur: .75 }], M2: ['Taktgeber', { pulseCd: .08, pulseSpeed: .05 }], END: ['Weltenimpuls', { pulseEnd: 1 }] },
+  ],
+};

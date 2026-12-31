@@ -1,0 +1,28 @@
+export default {
+  focus: { tempo: 1.2, schaden: .95 },
+  names: {
+    tempo: ['Brise', 'Rückenwind', 'Erste Böe', 'Jagdwind', 'Echo des Windes', 'Orkanhetze', 'Herz des Sturms', 'Dreifache Böe'],
+    schaden: ['Scharfe Luft', 'Druckluft', 'Dichte Böe', 'Schneidender Wind', 'Letzter Atem', 'Turmhoher Wind', 'Orkankraft', 'Hammer der Lüfte'],
+    intelligenz: ['Freier Geist', 'Falkenauge', 'Klingenwind', 'Schwung', 'Fallwind', 'Windnadel', 'Blick des Adlers', 'Zwillingsböe'],
+    flaeche: ['Verwehung', 'Luftwirbel', 'Offener Himmel', 'Gespaltener Wind', 'Sog der Menge', 'Orkanfeld', 'Weiter Himmel', 'Drei Winde'],
+    kontrolle: ['Gegenwind', 'Steife Brise', 'Langer Atem', 'Treibjagd', 'Luftschlag', 'Anhaltender Wind', 'Windwand', 'Ewiger Gegenwind'],
+  },
+  special: [
+    { id: 'rueckstoss', name: 'Rückstoß', root: ['Stoßwind', { knock: 1, knockChance: .07, knockDist: .6 }],
+      A: ['Häufige Stöße', 'knockChance', .008, .002], B: ['Weiter Stoß', 'knockDist', .06, .015], C: ['Aufprall', 'knockDmg', .15, .05], D: ['Taumeln', 'knockSlow', .05, .015],
+      E: ['Breite Böe', 'knockArea', .07, .02], F: ['Benommen', 'knockStun', .06, .02],
+      M1: ['Orkanfaust', { knockChance: .03, knockDist: .3 }], M2: ['Wucht der Lüfte', { knockDmg: .5, knockSlow: .1 }], END: ['Große Böe', { knockEnd: 1 }] },
+    { id: 'wirbelwind', name: 'Wirbelwind', root: ['Windhose', { whirl: 1, whirlRadius: 1, whirlDur: 2.2, whirlDmg: .5, whirlHold: .35 }],
+      A: ['Breiter Trichter', 'whirlRadius', .05, .01], B: ['Beständiger Wirbel', 'whirlDur', .15, .04], C: ['Mahlender Wind', 'whirlDmg', .08, .02], D: ['Aufziehender Sturm', 'whirlCd', .04, .01],
+      E: ['Starker Sog', 'whirlHold', .03, .01], F: ['Schutzlos', 'whirlVuln', .05, .015],
+      M1: ['Großer Trichter', { whirlRadius: .2, whirlDmg: .3 }], M2: ['Zähe Luft', { whirlDur: .6, whirlCd: .08 }], END: ['Zwillingsstürme', { whirlEnd: 1 }] },
+    { id: 'windklingen', name: 'Windklingen', root: ['Schneidender Bogen', { blade: 1, bladeDmg: .4, bladeTargets: 2, bladeRange: 1.6 }],
+      A: ['Geschärfte Luft', 'bladeDmg', .025, .005], B: ['Durchziehen', 'bladeTargets', .2, .05], C: ['Langer Schnitt', 'bladeRange', .1, .02], D: ['Präziser Schnitt', 'bladeCrit', .02, .005],
+      E: ['Panzerschneider', 'bladePen', .06, .02], F: ['Offene Wunden', 'bladeBleed', .04, .01],
+      M1: ['Klingentanz', { bladeTargets: 1, bladeDmg: .1 }], M2: ['Sichelwind', { bladeRange: .4, bladeCrit: .06 }], END: ['Wiederkehrende Klingen', { bladeEnd: 1 }] },
+    { id: 'sturmtempo', name: 'Sturmtempo', root: ['Schneller Rhythmus', { gale: 1, galeBonus: .025, galeStacks: 5 }],
+      A: ['Steigender Wind', 'galeBonus', .0025, .0005], B: ['Höhere Lagen', 'galeStacks', 1, 0], C: ['Anhaltender Schwung', 'galeDur', .15, .05], D: ['Wachsende Wucht', 'galeDmg', .003, .001],
+      E: ['Sturmblick', 'galeCrit', .002, .001], F: ['Nachhall', 'galeDouble', .03, .01],
+      M1: ['Orkanstärke', { galeStacks: 3, galeBonus: .005 }], M2: ['Voller Schwung', { galeDmg: .01, galeDur: .5 }], END: ['Auge des Orkans', { galeEnd: 1 }] },
+  ],
+};

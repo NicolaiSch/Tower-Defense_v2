@@ -1,0 +1,28 @@
+export default {
+  focus: { kontrolle: 1.25, tempo: .95 },
+  names: {
+    tempo: ['Kalter Wind', 'Schneetreiben', 'Wintereinbruch', 'Frostjagd', 'Doppelte Flocke', 'Kälte der Tiefe', 'Herz des Winters', 'Dreifacher Eisstoß'],
+    schaden: ['Eiskern', 'Harter Frost', 'Dichtes Eis', 'Eisbohrer', 'Kältetod', 'Gletscherwucht', 'Ewiges Eis', 'Lawinenschlag'],
+    intelligenz: ['Klare Kälte', 'Kristallblick', 'Eisdorn', 'Kaltblütig', 'Wittern der Starre', 'Eisnadel', 'Spiegelgeist', 'Zwillingskristall'],
+    flaeche: ['Schneestaub', 'Eishauch', 'Weiter Winter', 'Gegabelter Frost', 'Dichtes Gestöber', 'Schneebruch', 'Polarkreis', 'Dreifacher Winter'],
+    kontrolle: ['Klamme Glieder', 'Beißende Kälte', 'Langer Winter', 'Beute im Schnee', 'Kälteschock', 'Tiefe Starre', 'Polarnacht', 'Kaltes Land'],
+  },
+  special: [
+    { id: 'frost', name: 'Frost', root: ['Frosthauch', { frost: 1, frostPower: .15, frostDur: 1.5 }],
+      A: ['Tiefer Frost', 'frostPower', .012, .003], B: ['Lange Kälte', 'frostDur', .15, .05], C: ['Erfroren', 'frostVuln', .03, .005], D: ['Kriechender Reif', 'frostSplash', .08, .02],
+      E: ['Riesenfrost', 'frostBoss', .06, .02], F: ['Schichtweise Kälte', 'frostStack', .01, .0025],
+      M1: ['Gefrorene Lunge', { frostPower: .05, frostDur: .5 }], M2: ['Kältebrand', { frostVuln: .1, frostSplash: .1 }], END: ['Permafrost', { frostEnd: 1 }] },
+    { id: 'eisgefaengnis', name: 'Eisgefängnis', root: ['Einfrieren', { freeze: 1, freezeChance: .06, freezeDur: .8 }],
+      A: ['Griff des Winters', 'freezeChance', .008, .002], B: ['Dicke Wände', 'freezeDur', .06, .01], C: ['Berstendes Eis', 'freezeShatter', .15, .05], D: ['Frostnova', 'freezeNova', .06, .02],
+      E: ['Ketten des Kolosses', 'freezeBoss', .1, .03], F: ['Eisrausch', 'freezeHaste', .06, .02],
+      M1: ['Gletschergruft', { freezeChance: .03, freezeDur: .2 }], M2: ['Splitternde Zelle', { freezeShatter: .4, freezeNova: .12 }], END: ['Absoluter Nullpunkt', { freezeEnd: 1 }] },
+    { id: 'frostsplitter', name: 'Frostsplitter', root: ['Zersplittern', { shard: 1, shardDmg: .25, shardCount: 2, shardRange: 1.6 }],
+      A: ['Scharfe Kanten', 'shardDmg', .02, .005], B: ['Mehr Splitter', 'shardCount', .2, .05], C: ['Weiter Flug', 'shardRange', .07, .01], D: ['Kalte Splitter', 'shardSlow', .02, .005],
+      E: ['Nervenstich', 'shardCrit', .03, .01], F: ['Eisbohrung', 'shardPen', .06, .02],
+      M1: ['Klingenkristall', { shardDmg: .08, shardCount: 1 }], M2: ['Eisregen', { shardRange: .25, shardSlow: .05 }], END: ['Tausend Scherben', { shardEnd: 1 }] },
+    { id: 'zerbrechlich', name: 'Zerbrechliches Eis', root: ['Sprödes Eis', { brittle: 1, brittleBonus: .2, brittleDur: 1, brittleChance: .05 }],
+      A: ['Haarrisse', 'brittleBonus', .03, .01], B: ['Bleibende Risse', 'brittleDur', .2, .05], C: ['Rissiger Griff', 'brittleChance', .008, .002], D: ['Bruchstelle', 'brittleCrit', .06, .02],
+      E: ['Spröder Stahl', 'brittleArmor', .05, .01], F: ['Eisschrapnell', 'brittleBurst', .02, .005],
+      M1: ['Glasknochen', { brittleBonus: .12, brittleDur: .5 }], M2: ['Bruchpunkt', { brittleCrit: .2, brittleChance: .02 }], END: ['Zerschmettern', { brittleEnd: 1 }] },
+  ],
+};

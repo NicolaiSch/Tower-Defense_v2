@@ -1,0 +1,28 @@
+export default {
+  focus: { kontrolle: 1.1, tempo: 1.05 },
+  names: {
+    tempo: ['Frühlingstrieb', 'Wilder Wuchs', 'Erwachen', 'Lebensraub', 'Doppeldorn', 'Jagd des Waldes', 'Herz des Hains', 'Dreifacher Dorn'],
+    schaden: ['Harte Rinde', 'Wilde Kraft', 'Schwerer Dorn', 'Wurzelbohrer', 'Kreislauf', 'Riesenfäller', 'Zorn des Waldes', 'Urgewalt'],
+    intelligenz: ['Instinkt', 'Raubtierauge', 'Giftstachel', 'Blutrausch', 'Gefangene Beute', 'Spalthieb', 'Weisheit der Eiche', 'Zwillingsdorn'],
+    flaeche: ['Samenflug', 'Dornenregen', 'Weites Geflecht', 'Zweiter Trieb', 'Dichter Wald', 'Wuchernde Kraft', 'Dickicht', 'Dreifacher Trieb'],
+    kontrolle: ['Klebriges Harz', 'Zäher Saft', 'Haftende Ranken', 'Jäger im Dickicht', 'Schlingpflanze', 'Tiefe Wurzeln', 'Rankengriff', 'Lebendes Dickicht'],
+  },
+  special: [
+    { id: 'gift', name: 'Gift', root: ['Giftdorn', { poison: 1, poisonDmg: .13, poisonDur: 4 }],
+      A: ['Starkes Gift', 'poisonDmg', .018, .004], B: ['Langsamer Tod', 'poisonDur', .3, .05], C: ['Faulende Wunden', 'poisonHeal', .06, .02], D: ['Trägheit', 'poisonSlow', .02, .005],
+      E: ['Ätzend', 'poisonArmor', .08, .03], F: ['Kolossgift', 'poisonBoss', .08, .03],
+      M1: ['Schwarze Galle', { poisonDmg: .06, poisonDur: 1 }], M2: ['Nervengift', { poisonSlow: .06, poisonHeal: .15 }], END: ['Pest des Waldes', { poisonEnd: 1 }] },
+    { id: 'wurzelfalle', name: 'Wurzelfalle', root: ['Fesselnde Wurzeln', { root: 1, rootChance: .06, rootDur: .9 }],
+      A: ['Schnelle Wurzeln', 'rootChance', .008, .002], B: ['Starke Wurzeln', 'rootDur', .07, .015], C: ['Würgegriff', 'rootDmg', .12, .04], D: ['Wurzelgeflecht', 'rootArea', .06, .02],
+      E: ['Wehrlos', 'rootVuln', .05, .015], F: ['Riesenfessel', 'rootBoss', .1, .03],
+      M1: ['Uralte Wurzeln', { rootChance: .03, rootDur: .25 }], M2: ['Eiserner Griff', { rootDmg: .35, rootArea: .1 }], END: ['Umarmung der Erde', { rootEnd: 1 }] },
+    { id: 'dornenfeld', name: 'Dornenfeld', root: ['Dornensaat', { thorns: 1, thornDmg: .35, thornRadius: 1, thornDur: 4 }],
+      A: ['Spitze Dornen', 'thornDmg', .04, .01], B: ['Breite Saat', 'thornRadius', .05, .01], C: ['Zähes Feld', 'thornDur', .2, .05], D: ['Hakendornen', 'thornSlow', .02, .005],
+      E: ['Schnelle Saat', 'thornCd', .05, .02], F: ['Rostdorn', 'thornArmor', .04, .01],
+      M1: ['Blutdornen', { thornDmg: .15, thornRadius: .15 }], M2: ['Dornenhecke', { thornDur: 1, thornSlow: .06 }], END: ['Garten der Qualen', { thornEnd: 1 }] },
+    { id: 'wucherung', name: 'Wucherung', root: ['Sporen', { spread: 1, spreadRange: 1.5, spreadTargets: 1, spreadPoison: .06 }],
+      A: ['Weite Sporen', 'spreadRange', .08, .02], B: ['Viele Sporen', 'spreadTargets', .2, .05], C: ['Reife Sporen', 'spreadDmg', .06, .02], D: ['Keimgift', 'spreadPoison', .012, .003],
+      E: ['Platzende Kapseln', 'spreadBurst', .02, .005], F: ['Goldpollen', 'spreadGold', .05, .02],
+      M1: ['Sporenwolke', { spreadTargets: 1, spreadRange: .3 }], M2: ['Mutation', { spreadDmg: .2, spreadPoison: .03 }], END: ['Unaufhaltsame Seuche', { spreadEnd: 1 }] },
+  ],
+};
