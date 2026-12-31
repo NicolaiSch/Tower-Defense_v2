@@ -13,8 +13,9 @@ function load(key, svg, w, h) {
   });
   img.src = svgUrl(svg); return rec;
 }
-export const towerSprite = (type, lv) => (cache.get(`t${type}${lv}`) || load(`t${type}${lv}`, towerSvg(type, lv), 100, 142)).c;
-export const enemySprite = (kind, w) => (cache.get(`e${kind}${w}`) || (kind === 'boss' ? load(`e${kind}${w}`, enemySvg(kind, w), 160, 172) : load(`e${kind}${w}`, enemySvg(kind, w), 108, 108))).c;
+export const towerSprite = (type, lv, spec = null) => { const k = `t${type}${lv}${spec || ''}`; return (cache.get(k) || load(k, towerSvg(type, lv, spec), 100, 142)).c; };
+const FOE_SIZE = { boss: [160, 172], schatten: [160, 172], mini: [132, 132], mid: [132, 132] };
+export const enemySprite = (kind, w) => { const k = `e${kind}${w}`; return (cache.get(k) || load(k, enemySvg(kind, w), ...(FOE_SIZE[kind] || [108, 108]))).c; };
 export const crystalSprite = (hp) => { const q = Math.ceil(Math.max(0, hp) * 4) / 4; return (cache.get('c' + q) || load('c' + q, crystalSvg(q), 100, 130)).c; };
 export function preload(list) { return Promise.all(list.map(([k, a, b]) => { if (k === 't') towerSprite(a, b); else if (k === 'e') enemySprite(a, b); else crystalSprite(1); return cache.get(k === 'c' ? 'c1' : k + a + b)?.p; })); }
 

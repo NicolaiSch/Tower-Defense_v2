@@ -2,7 +2,7 @@
   .top { padding-inline: .6rem; gap: .5rem; } .top .btn.ghost { padding-inline: .6rem; } .top .btn.ghost span { display: none; } .top h1 { font-size: 1.2rem; }
   #toast { top: calc(6.9rem * var(--bs) + env(safe-area-inset-top)); font-size: .88rem; }
   .g-stats { flex: 1 1 100%; } .g-stats .pill { flex: 1; } .g-ctrl { flex: 1; justify-content: flex-end; } .g-weather { top: calc(6.9rem * var(--bs) + env(safe-area-inset-top)); }
-  .g-panel { left: .5rem; right: .5rem; width: auto; top: auto; bottom: calc(6.9rem * var(--bs) + env(safe-area-inset-bottom)); max-height: 56%; padding: .65rem .75rem; gap: .5rem; } .g-panel .stats { grid-template-columns: auto 1fr auto 1fr; gap: .1rem .6rem; font-size: .84rem; }
+  .g-panel { left: .5rem; right: .5rem; width: auto; top: auto; bottom: calc(6.9rem * var(--bs) + env(safe-area-inset-bottom)); max-height: 56%; padding: .65rem .75rem; gap: .5rem; } .g-panel .stats { grid-template-columns: auto 1fr auto 1fr; gap: .1rem .6rem; font-size: .84rem; } .g-panel .stats.one { grid-template-columns: auto 1fr; }
   .g-build { width: calc(100vw - 1rem); justify-content: space-between; gap: .4rem; padding-inline: .7rem; } .g-build .btn { padding-inline: .7rem; } .g-build > div { min-width: 0; flex: 1; }
   .sk-panel { left: .5rem; right: .5rem; bottom: .5rem; width: auto; max-height: 56%; } .sk-mini { width: 96px; height: 96px; } .sk-legend { bottom: .5rem; left: .5rem; } .sk-panel.open ~ .sk-legend { display: none; }
   .set { grid-template-columns: 1fr minmax(6rem, 1fr) 4.2rem; gap: .5rem; } .dlg-f .btn { flex: 1; } .chal > .mini { width: 3.6rem; }

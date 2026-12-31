@@ -8,13 +8,13 @@ import { TOWER_IDS, TOWERS } from '../data/towers.js';
 import { BALANCE as B } from '../data/balance.js';
 import { lab, foe, cell } from './helpers.mjs';
 
-test('Umfang: 9 Zweige, 220–350 Knoten je Turm, 1.980–3.150 insgesamt', () => {
-  let sum = 0; for (const id of TOWER_IDS) { const t = getTree(id); sum += t.nodes.length; assert.ok(t.nodes.length >= 220 && t.nodes.length <= 350); assert.equal(t.branches.length, 9);
-    for (const b of t.branches) { const n = t.nodes.filter((x) => x.branch === b.id).length; if (b.kind === 'general') assert.ok(n >= 20 && n <= 30); else assert.ok(n >= 30 && n <= 50); } }
-  assert.ok(sum >= 1980 && sum <= 3150, String(sum)); assert.equal(getTree('crystal').branches.length, 3);
+test('Umfang: 9 Zweige, 65–100 Knoten je Turm, 325–500 insgesamt', () => {
+  let sum = 0; for (const id of TOWER_IDS) { const t = getTree(id); sum += t.nodes.length; assert.ok(t.nodes.length >= 65 && t.nodes.length <= 100); assert.equal(t.branches.length, 9);
+    for (const b of t.branches) { const n = t.nodes.filter((x) => x.branch === b.id).length; if (b.kind === 'general') assert.ok(n >= 5 && n <= 8); else assert.ok(n >= 10 && n <= 15); } }
+  assert.ok(TOWER_IDS.length === 5 && sum >= 325 && sum <= 500, String(sum)); assert.equal(getTree('crystal').branches.length, 3);
 });
 test('Skilldaten: IDs, Referenzen, Erreichbarkeit, Kosten, Effekte, Endfähigkeiten', () => {
-  const all = new Set(); for (const id of TREE_IDS) { const t = getTree(id); assert.deepEqual(validateTree(t), []); for (const n of t.nodes) { assert.ok(!all.has(n.id)); all.add(n.id); assert.ok(n.desc.every((d) => !d.includes('{v}'))); if (n.tier === 'end') assert.ok(n.cost >= 25 && n.cost <= 50); } }
+  const all = new Set(); for (const id of TREE_IDS) { const t = getTree(id); assert.deepEqual(validateTree(t), []); for (const n of t.nodes) { assert.ok(!all.has(n.id)); all.add(n.id); assert.ok(n.desc.every((d) => !d.includes('{v}'))); if (n.tier === 'end') assert.ok(n.cost >= 24 && n.cost <= 50); } }
 });
 test('Prüfroutine erkennt fehlerhafte Daten', () => {
   const t = buildTree('fire'); t.nodes[3].fx = { quatsch: 1 }; t.nodes[4].cost = 0; t.nodes[5].links = ['fire.nix']; t.nodes.push({ ...t.nodes[6] }); t.nodes = t.nodes.filter((n) => n.id !== 'fire.inferno.END');
@@ -31,26 +31,23 @@ test('Erst der Skill verleiht die Fähigkeit', () => {
   const go = (skills) => { const s = lab({ skills }); s.place('fire', cell(s, 6, 3)); const e = foe(s, 5, { hp: 1e5 }); let burn = false; for (let i = 0; i < 90; i++) { s.step(); burn ||= e.dot.length > 0; } return burn; };
   assert.equal(go({}), false); assert.equal(go({ fire: ['fire.verbrennung.R'] }), true);
 });
-test('Netz der Macht verstärkt andere Supporttürme genau einmal (nicht rekursiv)', () => {
-  const all = getTree('power').nodes.filter((n) => n.branch === 'weite').map((n) => n.id), s = lab({ skills: { power: all } }); const a = s.place('power', cell(s, 5, 2)).tower, v = s.rt.get(a.id).power; s.place('power', cell(s, 6, 2)); const v2 = s.rt.get(a.id).power; assert.ok(Math.abs(v2 / v - 1.25) < 1e-9); s.place('power', cell(s, 7, 2)); s.place('power', cell(s, 6, 1)); assert.ok(Math.abs(s.rt.get(a.id).power - v2) < 1e-9);
-});
-
 // Nachweis, dass jeder Effektschlüssel jedes Turms den Spielverlauf verändert.
 const keysOf = (id) => [...new Set(getTree(id).nodes.flatMap((n) => Object.keys(n.fx)))];
-function scenario(id, extra, v = 0, only = null) {
+function scenario(id, extra, v = 0, only = null, spec = 'kraft') {
   const sup = !!TOWERS[id].support, s = lab({ w: 20, h: 9, cfg: { seed: 5 + v } }); s.s.countdown = 1e9; const own = s.k[id];
   // Basis: alle Wurzeln der Spezialzweige, damit abhängige Verbesserungen greifen können
   for (const n of getTree(id).nodes) if (n.key === 'R' && (!only || n.branch === only)) for (const [k, v] of Object.entries(n.fx)) own[k] = Math.max(own[k], v);
+  if (id === 'earth') { own.hitSlow ||= .07; own.hitSlowDur ||= 3.4; } // Wirkungen gegen verlangsamte Gegner brauchen eine Verlangsamung
   Object.assign(own, extra(own)); s.dirty = true;
-  const put = (t, x, y) => { const r = s.place(t, cell(s, x, y)); for (let i = 0; i < 5; i++) s.levelUp(r.tower.id); return r.tower; };
-  const main = put(id, 7, 3), g = (k, hp, n, gap, at, o = {}) => ({ g: { k, w: 1, hp, speed: 1, gold: 5, tr: [], abil: null, gap, ...o }, n, at, sp: 0 });
+  const put = (t, x, y) => { const r = s.place(t, cell(s, x, y)); for (let i = 0; i < (t === 'support' ? 11 : 5); i++) s.levelUp(r.tower.id, { spec, confirm: true }); return r.tower; };
+  const main = put(id, 7, 3), g = (k, hp, n, gap, at, o = {}) => ({ g: { k, w: 1, hp, speed: 1, gold: 5, tr: [], gate: [0], gap, ...o }, n, at, sp: 0 });
   if (sup) {
-    for (const k of ['fire', 'nature']) for (const n of getTree(k).nodes) if (n.key === 'R' && ['verbrennung', 'gift', 'inferno', 'dornenfeld'].includes(n.branch)) Object.assign(s.k[k], n.fx);
-    for (const [t, x, y] of [['fire', 6, 3], ['ice', 8, 3], ['lightning', 7, 2], ['nature', 6, 2], ['crit', 8, 2], ['wind', 7, 5], ['fire', 10, 3], ['wind', 7, 7]]) put(t, x, y); put('fire', 15, 3); s.upgrade(s.s.towers[1].id, 'damage');
+    for (const k of ['fire', 'earth', 'ice']) for (const n of getTree(k).nodes) if (n.key === 'R' && ['verbrennung', 'inferno', 'erdbeben', 'frost', 'eisgefaengnis'].includes(n.branch)) Object.assign(s.k[k], n.fx);
+    for (const [t, x, y] of [['fire', 6, 3], ['ice', 8, 3], ['lightning', 7, 2], ['earth', 6, 2], ['support', 8, 2], ['earth', 7, 5], ['fire', 10, 3], ['lightning', 7, 7]]) put(t, x, y); put('fire', 15, 3); s.upgrade(s.s.towers[1].id, 'damage');
   }
   // Gegnerbilder: schwache Kette mit Lücken, dichter Schwarm, Boss mit Begleitung, zähe Mischung
   s.s.phase = 'wave'; s.s.queue = [
-    [g('std', 70, 40, 1.1, .1, { tr: ['schild'] }), g('swarm', 45, 12, 3.4, 2)],
+    [g('std', 70, 40, 1.1, .1, { tr: ['schild', 'regeneration'] }), g('swarm', 45, 12, 3.4, 2)],
     [g('swarm', 260, 200, .22, .1), g('std', 900, 14, 2, 3)],
     [g('boss', 60000, 1, 1, .1), g('swarm', 200, 60, .6, 1)],
     [g('std', 400, 90, .7, .1, { tr: ['schild'] }), g('armor', 900, 20, 3, 1, { tr: ['regeneration'] }), g('swarm', 3000, 20, 1.1, 2, { speed: .5 })],
@@ -65,9 +62,9 @@ function scenario(id, extra, v = 0, only = null) {
 for (const id of TOWER_IDS) test(`Jeder Effekt wirkt: ${TOWERS[id].name}`, () => {
   const t = getTree(id), full = totals(id, t.nodes.map((n) => n.id)), base = [], dead = [];
   const live = (k, v, only) => {
-    const key = v + (only || ''); base[key] ??= scenario(id, () => ({}), v, only);
+    const spec = t.nodes.find((n) => n.fx[k]).spec || 'kraft', key = v + (only || '') + spec; base[key] ??= scenario(id, () => ({}), v, only, spec);
     const isRootFlag = EFFECTS[k][0] === 'f' && t.nodes.some((n) => n.key === 'R' && n.fx[k]);
-    return scenario(id, (o) => ({ [k]: isRootFlag ? 0 : o[k] + full[k] }), v, only) !== base[key];
+    return scenario(id, (o) => ({ [k]: isRootFlag ? 0 : o[k] + full[k] }), v, only, spec) !== base[key];
   };
   for (const k of keysOf(id)) { // mehrere Seeds, zuletzt nur mit der zugehörigen Fähigkeit
     const branch = t.nodes.find((n) => n.fx[k]).branch;
@@ -79,4 +76,4 @@ test('Jeder Kristalleffekt wirkt', () => {
   const run = (extra) => { const s = lab(); Object.assign(s.k.crystal, { cRegen: .5 }, extra); s.reset(); const hp = [s.s.hp, s.s.shield]; s.s.countdown = 1e9; s.hurtCrystal(20); s.hurtCrystal(30, true); s.hurtCrystal(40); const e = foe(s, 5, { k: 'boss', hp: 1 }); s.place('lightning', cell(s, 5, 3)); s.s.gold = 0; for (let i = 0; i < 300; i++) s.step(); s.s.phase = 'wave'; s.step(); const a = s.s.hp, b = s.s.shield; s.hurtCrystal(400); return JSON.stringify([hp, a, b, s.s.hp, s.s.phase, e.dead]); };
   const base = run({}), full = totals('crystal', getTree('crystal').nodes.map((n) => n.id)); for (const k of Object.keys(full)) if (k !== 'cRegen') assert.notEqual(run({ [k]: full[k] }), base, k); assert.notEqual(run({ cRegen: 3 }), base);
 });
-test('Alle Effektschlüssel des Registers werden von Knoten benutzt', () => { const used = new Set(TREE_IDS.flatMap(keysOf)); used.add('dotPower'); /* wird über Resonanz gewährt */ assert.deepEqual(Object.keys(EFFECTS).filter((k) => !used.has(k)), []); assert.ok(isSelf('auraPower')); assert.ok(CENTER); assert.ok(B); });
+test('Alle Effektschlüssel des Registers werden von Knoten benutzt', () => { const used = new Set(TREE_IDS.flatMap(keysOf)); used.add('range'); /* gewährt die Aura selbst */ assert.deepEqual(Object.keys(EFFECTS).filter((k) => !used.has(k)), []); assert.ok(isSelf('auraRadius')); assert.ok(CENTER); assert.ok(B); });

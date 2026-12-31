@@ -6,8 +6,8 @@ import { Grid, TILE } from './grid.js';
 export function generateMap(spec, seed) {
   for (let k = 0; k < 40; k++) {
     const rng = new Rng(hash(seed, 'map', k));
-    const m = spec.type === 'free' ? freeMap(spec, rng) : pathMap(spec, rng);
-    if (m && isValid(m)) return m;
+    const m = spec.type === 'free' ? freeMap(spec, rng) : pathMap(spec, rng, k < 30);
+    if (!m) continue; landscape(m, rng, spec); if (isValid(m)) return m;
   }
   throw new Error('Karte konnte nicht erzeugt werden: ' + JSON.stringify(spec));
 }
@@ -17,7 +17,7 @@ export function isValid(m) {
   return m.spawns.length > 0 && m.spawns.every((s) => { const r = g.route(s); return r && r.length >= 8; });
 }
 
-function pathMap(spec, rng) {
+function pathMap(spec, rng, strict = true) {
   const { w, h } = spec, step = spec.step || 3;
   const cols = Math.floor((w - 2) / step) + 1, rows = Math.floor((h - 2) / step) + 1;
   const ox = Math.floor((w - 1 - (cols - 1) * step) / 2), oy = Math.floor((h - 1 - (rows - 1) * step) / 2);
@@ -93,14 +93,55 @@ function pathMap(spec, rng) {
     const joined = [...toEdge(found[0]), ...expand(found)].map(id);
     paths.push([...joined, ...main.slice(main.indexOf(joined[joined.length - 1]) + 1)]);
   }
+  // Gabelung: ein zweiter Ast verlässt den Hauptweg und trifft später wieder auf ihn
+  if (spec.forks) {
+    const alt = findFork(best, nbs, used, rng);
+    if (alt) { const j = expand(alt).map(id), a = main.indexOf(j[0]), b = main.indexOf(j[j.length - 1]); paths.push([...main.slice(0, a), ...j, ...main.slice(b + 1)]); }
+    else if (strict) return null;
+  }
   for (const p of paths) for (const c of p) cells[c] = TILE.PATH;
-  const goal = main[main.length - 1], spawns = paths.map((p) => p[0]);
-  if (new Set(spawns).size !== spawns.length) return null;
+  const goal = main[main.length - 1], spawns = [...new Set(paths.map((p) => p[0]))];
+  if (spawns.length !== (spec.spawns || 1)) return null;
   spawns.forEach((s) => { cells[s] = TILE.SPAWN; }); cells[goal] = TILE.GOAL;
   scatter(cells, w, h, rng, spec.obst ?? 0.12, new Set());
   const m = { type: 'path', w, h, cells, spawns, goal, paths };
   if (spec.pads) m.pads = choosePads(m, spec.pads, rng);
   return m;
+}
+
+/** Sucht zwischen zwei Knoten des Hauptwegs einen freien Umweg. Startknoten liegen im mittleren Wegteil. */
+function findFork(main, nbs, used, rng) {
+  const cand = []; for (let i = 1; i < main.length - 4; i++) for (let j = i + 3; j < Math.min(main.length - 1, i + 12); j++) cand.push([i, j]);
+  for (const [i, j] of rng.shuffle(cand)) {
+    const prev = new Map([[main[i], -1]]), q = [main[i]];
+    while (q.length) {
+      const c = q.shift(); if (c === main[j]) break;
+      for (const n of nbs(c)) if (!prev.has(n) && (n === main[j] ? c !== main[i] : !used.has(n))) { prev.set(n, c); q.push(n); }
+    }
+    if (!prev.has(main[j])) continue;
+    const p = []; let k = main[j]; while (k !== -1) { p.unshift(k); k = prev.get(k); }
+    if (p.length >= 3 && p.length <= j - i + 5) return p;
+  }
+  return null;
+}
+
+/** Größere Landschaftsformen (Abgründe, Gebirge, Ruinen) und erhöhte Bauplätze. */
+function landscape(m, rng, spec) {
+  const { w, h } = m, g = new Grid(m), n = w * h, at = (x, y) => (x >= 0 && y >= 0 && x < w && y < h ? y * w + x : -1);
+  const route = new Set(); for (const s of m.spawns) for (const c of g.route(s) || []) route.add(c); if (m.paths) for (const p of m.paths) for (const c of p) route.add(c);
+  const dist = (c) => { const x = c % w, y = (c / w) | 0; let d = 99; for (let b = -3; b <= 3; b++) for (let a = -3; a <= 3; a++) { const q = at(x + a, y + b); if (q >= 0 && route.has(q)) d = Math.min(d, Math.max(Math.abs(a), Math.abs(b))); } return d; };
+  m.feat = {}; const free = (c) => c >= 0 && m.cells[c] === TILE.FREE && !(m.pads || []).includes(c);
+  const forms = Math.max(1, Math.round(n / 130)), kinds = rng.shuffle(['abgrund', 'gebirge', 'ruine']);
+  for (let i = 0; i < forms; i++) {
+    const kind = kinds[i % 3], size = rng.int(3, n > 700 ? 8 : 5); let c = -1; for (let t = 0; t < 30 && c < 0; t++) { const q = rng.int(0, n - 1); if (free(q) && dist(q) >= 2) c = q; }
+    if (c < 0) continue; let x = c % w, y = (c / w) | 0; const [dx, dy] = rng.pick([[1, 0], [0, 1], [1, 1], [-1, 1]]);
+    for (let s = 0; s < size; s++) { const q = at(x, y); if (free(q) && dist(q) >= (m.type === 'path' ? 2 : 1)) { m.cells[q] = TILE.BLOCK; m.feat[q] = kind; } if (kind === 'gebirge') { x += dx; y += dy; if (rng.chance(0.3)) x++; } else if (rng.chance(0.5)) x += rng.pick([-1, 1]); else y += rng.pick([-1, 1]); }
+  }
+  // Höhenplätze: wenige, nahe am Weg, meist paarweise. Normale Bauplätze bleiben in der Überzahl.
+  const want = spec.high ?? Math.max(3, Math.min(16, Math.round(n * 0.014))), pool = rng.shuffle([...Array(n).keys()].filter((c) => m.cells[c] === TILE.FREE && (!m.pads || m.pads.includes(c)) && dist(c) >= 1 && dist(c) <= 2)), high = [];
+  const clear = (c) => m.type === 'path' || ![...m.spawns, m.goal].some((s) => Math.max(Math.abs((s % w) - (c % w)), Math.abs(((s / w) | 0) - ((c / w) | 0))) < 3);
+  for (const c of pool) { if (high.length >= want) break; if (high.includes(c) || !clear(c)) continue; high.push(c); const q = rng.pick([c + 1, c + w]); if (high.length < want && pool.includes(q) && clear(q) && !high.includes(q)) high.push(q); }
+  m.high = high.sort((a, b) => a - b);
 }
 
 function freeMap(spec, rng) {

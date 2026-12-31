@@ -10,13 +10,13 @@ export const newRunId = () => `${Date.now().toString(36)}-${(seq++).toString(36)
 
 export function campaignConfig(levelId, difficulty) {
   const l = LEVEL_BY_ID.get(levelId), b = l.bonus;
-  return { mode: 'campaign', runId: newRunId(), cal: CALIBRATION[levelId] || 1, levelId, name: l.name, world: l.world, L: l.L, seed: l.seed, map: l.map, waves: l.waves, difficulty, boss: b === 'bossrush' ? 'every' : l.boss, bosses: b === 'bossrush' ? bossList(l.index) : null, allowed: l.allowed || null, tasks: l.tasks, rules: {} };
+  return { mode: 'campaign', runId: newRunId(), cal: CALIBRATION[levelId] || 1, levelId, name: l.name, world: l.world, L: l.L, seed: l.seed, map: l.map, waves: l.waves, difficulty, boss: l.boss, finale: !!l.finale, bosses: b === 'bossrush' ? bossList(l.index) : null, allowed: l.allowed || null, tasks: l.tasks, rules: {} };
 }
 const bossList = (n) => (n === 10 ? [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] : Array.from({ length: 4 }, (_, i) => ((n - 1 + i * 3) % 10) + 1));
 
 export function endlessConfig(mapId, difficulty) {
   const m = ENDLESS_MAPS.find((x) => x.id === mapId);
-  return { mode: 'endless', runId: newRunId(), mapId, name: m.name, world: m.world, L: 4, seed: m.seed, map: m.map, waves: 0, bossEvery: 10, boss: true, difficulty, rules: {}, pauseMul: 0.7 };
+  return { mode: 'endless', runId: newRunId(), mapId, name: m.name, world: m.world, L: 4, seed: m.seed, map: m.map, waves: 0, bossEvery: 10, boss: true, difficulty, rules: {}, pauseMul: 0.8 };
 }
 
 export function randomConfig(seedText, difficulty) {
@@ -24,8 +24,8 @@ export function randomConfig(seedText, difficulty) {
   for (const id of ids) for (const [k, v] of Object.entries(RULES[id])) if (typeof v !== 'string') rules[k] = k.endsWith('Mul') && rules[k] ? rules[k] * v : v;
   const free = r.chance(0.5), size = r.int(0, 3), w = 13 + size * 3 + r.int(0, 2), h = 17 + size * 3 + r.int(0, 2);
   let allowed = null;
-  if (rules.limitTypes) { const a = r.shuffle(ELEMENTS.slice()).slice(0, 3); allowed = TOWER_IDS.filter((t) => a.includes(t) || false).concat(r.shuffle(TOWER_IDS.slice(5)).slice(0, rules.limitTypes - 3)); }
-  return { mode: 'random', runId: newRunId(), seedText: String(seedText).trim(), name: `Karte „${String(seedText).trim()}“`, world: r.int(1, 10), randomFoes: true, weather: true, ruleIds: ids, rules, allowed, L: 10 + size * 8, seed, waves: 12 + size, boss: true, difficulty, map: { type: free ? 'free' : 'path', w, h, len: r.int(48, 60 + size * 12), step: size > 1 ? 4 : 3, spawns: r.chance(0.3) ? 2 : 1, style: free ? r.pick(['scatter', 'walls', 'islands', 'rings']) : r.pick(['top', 'side', 'corner']), obst: r.range(0.04, 0.13) } };
+  if (rules.limitTypes) { const a = r.shuffle(ELEMENTS.slice()).slice(0, 3); allowed = TOWER_IDS.filter((t) => a.includes(t) || !ELEMENTS.includes(t));  }
+  return { mode: 'random', runId: newRunId(), seedText: String(seedText).trim(), name: `Karte „${String(seedText).trim()}“`, world: r.int(1, 10), randomFoes: true, weather: true, ruleIds: ids, rules, allowed, L: 10 + size * 8, seed, waves: 12 + size, boss: true, difficulty, map: { type: free ? 'free' : 'path', w, h, len: r.int(48, 60 + size * 12), step: size > 1 ? 4 : 3, spawns: r.chance(0.3) ? 2 : 1, style: free ? r.pick(['scatter', 'walls', 'islands', 'rings']) : r.pick(['top', 'side', 'corner']), obst: r.range(0.04, 0.13), forks: free ? 0 : r.int(0, 1) } };
 }
 
 export function challengeConfig(id, tier) {

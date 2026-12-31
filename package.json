@@ -1,3 +1,17 @@
-{ "name": "elemental-defense", "version": "2.0.0", "private": true, "type": "module",
+{
+  "name": "elemental-defense",
+  "version": "3.0.0",
+  "private": true,
+  "type": "module",
   "description": "Elemental Defense – Tower-Defense-Browserspiel ohne Abhängigkeiten",
-  "scripts": { "start": "node tools/serve.mjs", "test": "node --test tests/*.test.mjs", "balance": "node tools/balance.mjs", "svg": "node tools/export-svg.mjs" } }
+  "scripts": {
+    "start": "node tools/serve.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "balance": "node tools/campaign.mjs matrix",
+    "svg": "node tools/export-svg.mjs",
+    "simulate": "node tools/simulate.mjs",
+    "campaign": "node tools/campaign.mjs",
+    "calibrate": "node tools/calibrate.mjs",
+    "changelog": "node tools/changelog.mjs"
+  }
+}

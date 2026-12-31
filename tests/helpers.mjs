@@ -12,8 +12,8 @@ export function lab({ type = 'path', w = 24, h = 9, skills = {}, cfg = {} } = {}
   sim.cfg.speed = 1; return sim;
 }
 export function foe(sim, x = 6, o = {}) {
-  const e = sim.spawn({ k: o.k || 'std', w: 1, hp: o.hp ?? 1000, speed: o.speed ?? 1, gold: o.gold ?? 1, tr: o.tr || [], res: o.res, abil: o.abil }, 4 * sim.grid.w + x);
-  if (o.armor != null) e.armor = o.armor; return e;
+  const e = sim.spawn({ k: o.k || 'std', w: o.w || 1, hp: o.hp ?? 1000, speed: o.speed ?? 1, gold: o.gold ?? 1, tr: o.tr || [], res: o.res, elite: o.elite }, 4 * sim.grid.w + x);
+  e.armor = o.armor ?? 0; if (!o.real) { e.res = o.table || {}; if (!e.boss) e.cr = 0; } return e; // ohne `real` neutral, damit Tests nur eine Regel prüfen
 }
 export const cell = (sim, x, y) => y * sim.grid.w + x;
 export const steps = (sim, n) => { for (let i = 0; i < n; i++) sim.step(); };

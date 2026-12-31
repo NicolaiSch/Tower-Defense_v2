@@ -1,17 +1,17 @@
-// Turmdefinitionen. Neue Türme: Eintrag hier, Skilldaten in data/skilltrees, Grafik in js/rendering/art-towers.js.
-export const ELEMENTS = ['fire', 'ice', 'lightning', 'nature', 'wind'];
-export const SUPPORTS = ['power', 'tempo', 'crit', 'range'];
+// Turmdefinitionen: vier Hauptturmarten und ein universeller Supportturm (Details in data/support.js).
+// armorMod: Wie stark Rüstung diesen Angriff bremst. Leichte, schnelle Treffer leiden mehr, schwere Treffer weniger.
+// levelCost/levelGrowth: Kosten Stufe n→n+1 = Baukosten × levelCost × levelGrowth^(n-1); der Schritt zur neuen Form kostet × evolveCost.
+import { BALANCE } from './balance.js';
+import { SUPPORT } from './support.js';
+export const ELEMENTS = ['fire', 'lightning', 'ice', 'earth'];
+export const SUPPORTS = ['support'];
 export const TOWER_IDS = [...ELEMENTS, ...SUPPORTS];
 export const TOWERS = {
-  fire: { name: 'Feuerturm', evolved: 'Phönixfeste', element: 'fire', cost: 70, damage: 15, rate: 0.95, range: 2.8, projectile: 9, color: '#ff7a33', glow: '#ffc05a', symbol: '▲', attack: 'Feuerball', text: 'Kräftige Feuerbälle mit solidem Tempo.' },
-  ice: { name: 'Eisturm', evolved: 'Gletscherspitze', element: 'ice', cost: 65, damage: 11, rate: 1.05, range: 2.7, projectile: 10, color: '#6fd3ff', glow: '#d6f6ff', symbol: '✱', attack: 'Eisstoß', text: 'Eisstöße, die später Gegner lähmen.' },
-  lightning: { name: 'Blitzturm', evolved: 'Gewitterthron', element: 'lightning', cost: 85, damage: 20, rate: 0.8, range: 3.1, projectile: 0, color: '#c79bff', glow: '#f3e6ff', symbol: 'ϟ', attack: 'Blitz', text: 'Blitze treffen sofort und ohne Flugzeit.' },
-  nature: { name: 'Naturturm', evolved: 'Weltenbaum', element: 'nature', cost: 60, damage: 11.5, rate: 1.1, range: 2.8, projectile: 11, color: '#7ed957', glow: '#dcff9e', symbol: '❖', attack: 'Dornenprojektil', text: 'Günstige Dornen mit gutem Tempo.' },
-  wind: { name: 'Windturm', evolved: 'Orkanwarte', element: 'wind', cost: 70, damage: 6.6, rate: 2.1, range: 2.9, projectile: 14, color: '#8ff0d8', glow: '#eafff9', symbol: '≋', attack: 'Windstoß', text: 'Sehr schnelle, leichte Windstöße.' },
-  power: { name: 'Kraftturm', evolved: 'Kriegsmonument', support: true, cost: 110, stat: 'damage', aura: 0.16, radius: 2.3, color: '#ff5d6c', glow: '#ffd0c9', symbol: '✚', attack: 'Schadensaura', text: 'Erhöht den Schaden naher Angriffstürme.' },
-  tempo: { name: 'Tempoturm', evolved: 'Chronosphäre', support: true, cost: 110, stat: 'atkSpeed', aura: 0.13, radius: 2.3, color: '#ffd24a', glow: '#fff4c4', symbol: '»', attack: 'Tempoaura', text: 'Beschleunigt nahe Angriffstürme.' },
-  crit: { name: 'Kritturm', evolved: 'Auge des Schicksals', support: true, cost: 110, stat: 'critChance', aura: 0.09, radius: 2.3, color: '#ff6fd0', glow: '#ffe0f6', symbol: '◎', attack: 'Kritaura', text: 'Erhöht die Krit-Chance naher Angriffstürme.' },
-  range: { name: 'Reichweitenturm', evolved: 'Sternenwarte', support: true, cost: 100, stat: 'range', aura: 0.13, radius: 2.4, color: '#5f9bff', glow: '#dbe8ff', symbol: '⟡', attack: 'Reichweitenaura', text: 'Vergrößert die Reichweite naher Angriffstürme.' },
+  fire: { name: 'Feuerturm', short: 'Feuer', evolved: 'Phönixfeste', cost: 70, levelCost: 0.36, levelGrowth: 1.17, damage: 15, rate: 0.95, range: 2.8, armorMod: 1, projectile: 9, color: '#ff7a33', glow: '#ffc05a', symbol: '▲', attack: 'Feuerball', role: 'Ausgewogen', text: 'Mittlerer Schaden, mittleres Tempo. Entwickelt sich gegen Gruppen.' },
+  lightning: { name: 'Blitzturm', short: 'Blitz', evolved: 'Gewitterthron', cost: 80, levelCost: 0.35, levelGrowth: 1.17, damage: 7.4, rate: 2.2, range: 3, armorMod: 1.35, projectile: 0, color: '#a88bff', glow: '#cfe6ff', symbol: 'ϟ', attack: 'Blitz', role: 'Schnell', text: 'Sehr schnelle, leichte Treffer ohne Flugzeit. Schwach gegen Rüstung.' },
+  ice: { name: 'Wasser-/Eisturm', short: 'Wasser/Eis', evolved: 'Gletscherspitze', cost: 65, levelCost: 0.35, levelGrowth: 1.165, damage: 10.5, rate: 1, range: 2.8, armorMod: 1, projectile: 10, color: '#6fd3ff', glow: '#d6f6ff', symbol: '✱', attack: 'Eisstoß', role: 'Kontrolle', text: 'Wenig Schaden, dafür starke erlernbare Kontrolleffekte.' },
+  earth: { name: 'Erdturm', short: 'Erde', evolved: 'Titanenfels', cost: 100, levelCost: 0.36, levelGrowth: 1.17, damage: 50, rate: 0.36, range: 3.1, armorMod: 0.5, projectile: 6.5, color: '#c08a4a', glow: '#ffc56b', symbol: '⬢', attack: 'Felsprojektil', role: 'Schwer', text: 'Langsame, wuchtige Treffer, die Rüstung gut durchschlagen.' },
+  support: { name: 'Supportturm', short: 'Support', evolved: 'Supportturm', evolve: SUPPORT.lockLevel, support: true, cost: 90, levelCost: 0.36, levelGrowth: 1.17, radius: 2, color: '#e8c25f', glow: '#fff1c2', symbol: '✦', attack: 'Universelle Aura', role: 'Verstärkung', text: 'Stärkt Schaden, Tempo, Krit und Reichweite naher Angriffstürme. Ab Stufe 3 spezialisiert.' },
 };
 export const PRIORITIES = [
   { id: 'first', name: 'Erster', text: 'größter Fortschritt zum Kristall' },
@@ -19,3 +19,5 @@ export const PRIORITIES = [
   { id: 'weak', name: 'Schwächster', text: 'niedrigste aktuelle Lebenspunkte' },
   { id: 'near', name: 'Nächster', text: 'geringste Entfernung zum Turm' },
 ];
+/** Stufe, ab der die weiterentwickelte Form erscheint. */
+export const evolveLevel = (type) => TOWERS[type].evolve || BALANCE.tower.evolveLevel;

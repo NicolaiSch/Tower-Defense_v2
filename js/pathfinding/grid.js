@@ -10,6 +10,8 @@ export class Grid {
     this.spawns = m.spawns.slice(); this.goal = m.goal;
     this.paths = m.paths || null;
     this.pads = m.pads ? new Set(m.pads) : null;
+    this.high = new Set(m.high || []); // erhöhte Bauplätze: bebaubar, für Gegner nicht begehbar
+    this.forks = new Map();           // Weggabelungen fester Wege: Feld → mögliche nächste Felder
     this.tower = new Int32Array(this.w * this.h); // Turm-ID je Feld, 0 = frei
     this.next = new Int32Array(this.w * this.h).fill(-1);
     this.dist = new Int32Array(this.w * this.h).fill(UNREACHED);
@@ -23,8 +25,12 @@ export class Grid {
   walkable(i) {
     const c = this.cells[i];
     if (this.type === 'path') return c === TILE.PATH || c === TILE.SPAWN || c === TILE.GOAL;
-    return c !== TILE.BLOCK && !this.tower[i];
+    return c !== TILE.BLOCK && !this.tower[i] && !this.high.has(i);
   }
+
+  isHigh(i) { return this.high.has(i); }
+  /** Nächstes Feld eines Gegners. An Gabelungen verteilt `who` (die Gegner-ID) die Gegner gleichmäßig und reproduzierbar. */
+  step(c, who = 0) { const f = this.forks.get(c); return f ? f[who % f.length] : this.next[c]; }
 
   /** Breitensuche ab Kristall; `extra` gilt als zusätzlich blockiert (Platzierungsvorschau). */
   flow(extra = -1) {
@@ -43,10 +49,11 @@ export class Grid {
     this.version++;
     if (this.type === 'free') { const f = this.flow(); this.dist = f.dist; this.next = f.next; return; }
     // Feste Wege: Reihenfolge kommt aus den Wegdaten, nicht aus einer Suche.
-    this.next.fill(-1); this.dist.fill(UNREACHED); this.dist[this.goal] = 0;
+    this.next.fill(-1); this.dist.fill(UNREACHED); this.dist[this.goal] = 0; this.forks.clear();
     for (const p of this.paths) {
       for (let i = p.length - 2; i >= 0; i--) {
-        if (this.next[p[i]] !== -1) continue;
+        const known = this.next[p[i]];
+        if (known !== -1) { if (known !== p[i + 1]) { const f = this.forks.get(p[i]) || [known]; if (!f.includes(p[i + 1])) f.push(p[i + 1]); this.forks.set(p[i], f); } continue; }
         this.next[p[i]] = p[i + 1]; this.dist[p[i]] = this.dist[p[i + 1]] + 1;
       }
     }

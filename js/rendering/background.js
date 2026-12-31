@@ -24,6 +24,23 @@ const D = {
 const PROPS = { wald: ['tree', 'tree', 'rock'], glut: ['column', 'rock*', 'column'], frost: ['pine*', 'pine*', 'crystal'], blitz: ['rock', 'crystal', 'dead'], wind: ['palm', 'rock', 'palm'], kristall: ['crystal', 'crystal', 'rock'], wasser: ['coral', 'column', 'coral'], schatten: ['dead', 'dead', 'pool'], vulkan: ['rock*', 'pool', 'rock*'], leere: ['shard', 'shard', 'crystal'] };
 const FLECKS = { wald: '#4f8a45', glut: '#c4582a', frost: '#dff3ff', blitz: '#8a7fc0', wind: '#77c7a4', kristall: '#c39bff', wasser: '#58c7c4', schatten: '#6f7f6a', vulkan: '#ff6a2a', leere: '#c9b4ff' };
 
+/** Eingang: verwittertes Steintor mit Bannern, aus dem die Gegner marschieren. */
+function gate(g, x, y, p) {
+  g.save(); g.translate(x, y); const q = g.createRadialGradient(0, .1, .05, 0, .1, .7); q.addColorStop(0, 'rgba(0,0,0,.85)'); q.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = q; g.fillRect(-.8, -.7, 1.6, 1.6);
+  for (const s of [-1, 1]) { g.fillStyle = '#4a4450'; g.fillRect(s * .42 - .11, -.5, .22, .92); g.fillStyle = '#6f6776'; g.fillRect(s * .42 - .11, -.5, .1, .92); g.fillStyle = '#c99a4a'; g.fillRect(s * .42 - .14, -.56, .28, .08); tri(g, [[s * .42 - .09, -.42], [s * .42 + .09, -.42], [s * .42 + .09, -.02], [s * .42, -.1], [s * .42 - .09, -.02]], p.accent); }
+  g.strokeStyle = '#5c5563'; g.lineWidth = .16; g.beginPath(); g.arc(0, -.42, .4, Math.PI, 0); g.stroke(); g.strokeStyle = '#c99a4a'; g.lineWidth = .035; g.beginPath(); g.arc(0, -.42, .48, Math.PI, 0); g.stroke(); disc(g, 0, -.84, .08, p.accent); g.restore();
+}
+/** Abgrund: benachbarte Felder verschmelzen zu einer dunklen Kluft mit hellem Felsrand. */
+function chasm(g, cells, w, p) {
+  const set = new Set(cells), at = (i) => [i % w + .5, ((i / w) | 0) + .5], fill = (rad, dy) => { g.beginPath(); for (const i of cells) { const [x, y] = at(i); g.moveTo(x + rad, y + dy); g.ellipse(x, y + dy, rad, rad * .94, 0, 0, T); if (i % w < w - 1 && set.has(i + 1)) g.rect(x, y + dy - rad * .8, 1, rad * 1.6); if (set.has(i + w)) g.rect(x - rad * .84, y + dy, rad * 1.68, 1); } g.fill(); };
+  g.fillStyle = mix(p.ground2, '#e8dcc6', .28); fill(.54, 0); g.fillStyle = '#2a2230'; fill(.49, .03); g.fillStyle = '#0d0914'; fill(.44, .09); g.fillStyle = '#040207'; fill(.33, .14);
+  for (const i of cells) { const [x, y] = at(i); g.strokeStyle = p.accent + '38'; g.lineWidth = .025; g.beginPath(); g.moveTo(x - .22, y + .24); g.lineTo(x - .02, y + .06); g.lineTo(x + .16, y + .18); g.stroke(); }
+}
+function peak(g, p, r) { shadow(g, .46, .34); const h = r.range(.75, 1.05), c = mix(p.deco, '#7d7886', .35); tri(g, [[-.52, .38], [-.06, .38 - h], [.12, .3 - h * .8], [.52, .38]], c); tri(g, [[-.06, .38 - h], [.12, .3 - h * .8], [.52, .38], [.08, .38]], mix(c, '#000000', .4)); tri(g, [[-.06, .38 - h], [.06, .36 - h * .86], [.0, .38 - h * .66], [-.08, .38 - h * .74], [-.19, .38 - h * .68]], mix(p.deco2, '#ffffff', .55)); }
+function ruin(g, p, r) { shadow(g, .44); g.fillStyle = '#4e4650'; g.fillRect(-.42, .06, .84, .26); g.fillStyle = '#6d6470'; g.fillRect(-.42, .02, .84, .07); for (const [x, h] of [[-.36, r.range(.3, .7)], [.2, r.range(.2, .55)]]) { g.fillStyle = '#5b5260'; g.fillRect(x, .06 - h, .17, h); g.fillStyle = '#7b7280'; g.fillRect(x, .06 - h, .07, h); g.fillStyle = '#85798a'; g.fillRect(x - .03, .02 - h, .23, .06); } g.fillStyle = '#120e18'; g.beginPath(); g.arc(-.02, .3, .11, Math.PI, 0); g.fill(); disc(g, .02, .16, .03, p.accent); }
+/** Erhöhter Bauplatz: Steinplateau mit goldener Kante und Aufwärtspfeil, vor dem Bau eindeutig erkennbar. */
+function plateau(g, x, y, p) { g.save(); g.translate(x, y); g.fillStyle = 'rgba(0,0,0,.45)'; g.beginPath(); g.roundRect(-.47, -.34, .98, .9, .12); g.fill(); g.fillStyle = mix(p.deco, '#2a2430', .5); g.beginPath(); g.roundRect(-.48, -.3, .96, .78, .12); g.fill(); g.strokeStyle = '#0006'; g.lineWidth = .025; g.beginPath(); for (const a of [-.26, 0, .24]) { g.moveTo(a, .3); g.lineTo(a, .47); } g.stroke(); g.fillStyle = mix(p.ground2, '#cfc2a8', .42); g.beginPath(); g.roundRect(-.48, -.47, .96, .76, .12); g.fill(); g.strokeStyle = '#e0b152'; g.lineWidth = .05; g.stroke(); g.strokeStyle = '#fff3cf'; g.lineWidth = .06; g.lineCap = g.lineJoin = 'round'; for (const d of [0, .15]) { g.beginPath(); g.moveTo(-.13, -.06 + d); g.lineTo(0, -.2 + d); g.lineTo(.13, -.06 + d); g.stroke(); } g.restore(); }
+
 export function drawBackground(sim, px) {
   const m = sim.map, w = WORLDS[sim.cfg.world - 1], q0 = w.pal, p = { ...q0, ground: mix(q0.ground, q0.accent, .09), ground2: mix(q0.ground2, q0.accent, .13), path: mix(q0.path, '#fff2dc', .14) }, c = document.createElement('canvas'); c.width = m.w * px; c.height = m.h * px;
   const g = c.getContext('2d'), r = new Rng(hash(sim.cfg.seed, 'deko')); g.scale(px, px);
@@ -46,12 +63,16 @@ export function drawBackground(sim, px) {
     if (pad) { g.globalAlpha = 1; g.strokeStyle = p.accent + 'aa'; g.lineWidth = .04; g.stroke(); }
   }
   g.globalAlpha = 1;
-  const props = PROPS[w.motif];
-  for (let i = 0; i < m.cells.length; i++) if (m.cells[i] === TILE.BLOCK) { const n = r.pick(props), s = r.range(.95, 1.2); g.save(); g.translate(i % m.w + .5 + r.range(-.05, .05), ((i / m.w) | 0) + .52); g.scale(r.chance(.5) ? -s : s, s); D[n.replace('*', '')](g, p, r, n.endsWith('*')); g.restore(); }
-  for (const s of m.spawns) { // Portal am Eingang
-    const x = s % m.w + .5, y = ((s / m.w) | 0) + .5, q = g.createRadialGradient(x, y, .05, x, y, .75); q.addColorStop(0, '#000'); q.addColorStop(.5, mix(p.accent, '#000000', .55)); q.addColorStop(1, p.accent + '00'); g.fillStyle = q; g.beginPath(); g.arc(x, y, .75, 0, T); g.fill(); g.strokeStyle = p.accent; g.lineWidth = .05; g.beginPath(); g.arc(x, y, .4, 0, T); g.stroke();
+  const props = PROPS[w.motif], feat = m.feat || {};
+  for (const i of m.high || []) plateau(g, i % m.w + .5, ((i / m.w) | 0) + .5, p);
+  { const l = Object.keys(feat).filter((i) => feat[i] === 'abgrund').map(Number); if (l.length) chasm(g, l, m.w, p); }
+  for (let i = 0; i < m.cells.length; i++) if (m.cells[i] === TILE.BLOCK && feat[i] !== 'abgrund') {
+    const n = r.pick(props), s = r.range(.95, 1.2); g.save(); g.translate(i % m.w + .5 + r.range(-.05, .05), ((i / m.w) | 0) + .52);
+    if (feat[i] === 'gebirge') peak(g, p, r); else if (feat[i] === 'ruine') ruin(g, p, r); else { g.scale(r.chance(.5) ? -s : s, s); D[n.replace('*', '')](g, p, r, n.endsWith('*')); } g.restore();
   }
+  for (const s of m.spawns) gate(g, s % m.w + .5, ((s / m.w) | 0) + .5, p);
   { const x = m.goal % m.w + .5, y = ((m.goal / m.w) | 0) + .5, q = g.createRadialGradient(x, y, .1, x, y, 1.5); q.addColorStop(0, '#a7f0ff88'); q.addColorStop(1, '#a7f0ff00'); g.fillStyle = q; g.fillRect(x - 1.5, y - 1.5, 3, 3); }
+  { const q = g.createRadialGradient(m.w / 2, m.h / 2, Math.min(m.w, m.h) * .35, m.w / 2, m.h / 2, Math.hypot(m.w, m.h) * .56); q.addColorStop(0, 'rgba(6,3,14,0)'); q.addColorStop(1, 'rgba(6,3,14,.5)'); g.fillStyle = q; g.fillRect(0, 0, m.w, m.h); }
   g.strokeStyle = '#000a'; g.lineWidth = .12; g.strokeRect(0, 0, m.w, m.h);
   return c;
 }

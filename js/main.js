@@ -8,11 +8,12 @@ import { RULES } from '../data/modes.js';
 import { h, toast, confirmDialog, dialog } from './ui/dom.js';
 import { skillScreen } from './ui/skillview.js';
 import { gameScreen } from './ui/game.js';
+import { VERSION } from '../data/version.js';
 import * as S from './ui/screens.js';
 
 let backend = null; try { backend = globalThis.localStorage; } catch { /* Speicher gesperrt */ }
-const SCREENS = { profiles: S.profileScreen, home: S.homeScreen, map: S.mapScreen, world: S.worldScreen, endless: S.endlessScreen, random: S.randomScreen, challenges: S.challengeScreen, tasks: S.taskScreen, result: S.resultScreen, skills: (app, a) => skillScreen(app, a?.t || app.lastTree || 'fire'), game: (app, a) => gameScreen(app, a.cfg, a.saved) };
-const PARENT = { map: 'home', world: 'map', endless: 'home', random: 'home', challenges: 'home', tasks: 'home', skills: 'home', result: 'home' };
+const SCREENS = { profiles: S.profileScreen, home: S.homeScreen, map: S.mapScreen, world: S.worldScreen, endless: S.endlessScreen, random: S.randomScreen, challenges: S.challengeScreen, tasks: S.taskScreen, bestiary: S.bestiaryScreen, result: S.resultScreen, skills: (app, a) => skillScreen(app, a?.t || app.lastTree || 'fire'), game: (app, a) => gameScreen(app, a.cfg, a.saved) };
+const PARENT = { map: 'home', world: 'map', endless: 'home', random: 'home', challenges: 'home', tasks: 'home', bestiary: 'home', skills: 'home', result: 'home' };
 
 class App {
   constructor() { this.store = new Store(backend); this.profile = null; this.guest = { ...DEFAULT_SETTINGS }; this.audio = new AudioEngine(this.settings); this.cur = null; this.stack = []; this.root = document.getElementById('app'); }
@@ -29,7 +30,11 @@ class App {
     if (name !== 'game') history.replaceState({ s: name }, '');
   }
   back() { this.audio.play('click'); const p = this.stack.pop(); if (p) this.go(p.name, p.args, true); else this.go(PARENT[this.cur?.name] || 'home', {}, true); }
-  home() { this.stack = []; this.go('home', {}, true); }
+  home() {
+    this.stack = []; this.go('home', {}, true); const p = this.profile; if (!p) return;
+    const hint = () => { if (p.seenVersion === VERSION) return; const fresh = !p.seenVersion && !p.stats.games && !p.spSpent; p.seenVersion = VERSION; this.save(); if (!fresh) S.updateHint(); };
+    if (p.notice) { const n = p.notice; p.notice = null; this.save(); S.migrationDialog(n, hint); } else hint();
+  }
 
   /** Startet eine Partie; eine noch laufende im selben Modus wird vorher abgerechnet. */
   start(cfg) {
@@ -60,5 +65,5 @@ addEventListener('error', (e) => { if (!app.crashed) { app.crashed = true; dialo
 document.getElementById('boot')?.remove();
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
   // Bereits geladene Dateien nachträglich zwischenspeichern, damit schon der zweite Start ohne Netz funktioniert.
-  navigator.serviceWorker.register('./sw.js').then(() => navigator.serviceWorker.ready).then(async () => { const c = await caches.open('elemental-defense-v2'); await Promise.all([...new Set(performance.getEntriesByType('resource').map((r) => r.name).filter((u) => u.startsWith(new URL('./', location.href).href)))].map((u) => c.add(u).catch(() => {}))); }).catch(() => {});
+  navigator.serviceWorker.register('./sw.js').then(() => navigator.serviceWorker.ready).then(async () => { const c = await caches.open('elemental-defense-v3.0.0'); await Promise.all([...new Set(performance.getEntriesByType('resource').map((r) => r.name).filter((u) => u.startsWith(new URL('./', location.href).href)))].map((u) => c.add(u).catch(() => {}))); }).catch(() => {});
 }

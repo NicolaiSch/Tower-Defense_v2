@@ -11,9 +11,9 @@ import { spendSkills, playBot } from '../tools/bot.mjs';
 import { mem } from './helpers.mjs';
 
 test('Speichern und Laden setzt die Partie in allen vier Modi exakt fort', () => {
-  const skills = spendSkills(1500, ['fire', 'ice', 'lightning', 'nature', 'wind', 'power', 'tempo']);
+  const skills = spendSkills(1500, ['fire', 'ice', 'lightning', 'earth', 'support']);
   for (const cfg of [campaignConfig('w4-10', 3), endlessConfig('e-inseln', 2), randomConfig('Test', 4), challengeConfig('c-boss-3', 1)]) {
-    const s = new Simulation(cfg, skills), types = s.allowed; s.s.gold = 6000; let n = 0; for (let c = 0; c < s.grid.cells.length && n < 14; c += 3) if (s.canPlace(types[n % types.length], c).ok) { const t = s.place(types[n % types.length], c).tower; for (let i = 0; i < 4; i++) s.levelUp(t.id); n++; }
+    const s = new Simulation(cfg, skills), types = s.allowed; s.s.gold = 6000; let n = 0; for (let c = 0; c < s.grid.cells.length && n < 14; c += 3) if (s.canPlace(types[n % types.length], c).ok) { const t = s.place(types[n % types.length], c).tower; for (let i = 0; i < 4; i++) s.levelUp(t.id, { spec: 'krit', confirm: true }); n++; }
     s.s.countdown = .5; for (let i = 0; i < 1100; i++) s.step();
     const store = new Store(mem()), p = newProfile('A'); assert.ok(store.saveRun(p.id, s)); const r = store.loadRun(p.id, cfg.mode, p); assert.ok(r, cfg.mode); const q = new Simulation(r.cfg, skills, r.state); assert.deepEqual(q.snapshot(), s.snapshot());
     for (let i = 0; i < 900; i++) { s.step(); q.step(); } assert.equal(JSON.stringify(q.snapshot()), JSON.stringify(s.snapshot()), cfg.mode);

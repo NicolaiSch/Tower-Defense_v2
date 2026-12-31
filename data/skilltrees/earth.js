@@ -1,0 +1,33 @@
+export default {
+  focus: { schaden: 1.1, tempo: .9 },
+  slowDur: 3.4, // langsame Angriffe: Die Verlangsamung hält bis zum nächsten Treffer
+  names: {
+    tempo: ['Rollender Stein', 'Lockeres Geröll', 'Erster Fels', 'Steinschlag', 'Zwillingsbrocken', 'Riesenjagd', 'Dreifacher Fels'],
+    schaden: ['Dichter Fels', 'Granitkern', 'Schweres Gestein', 'Erzbohrer', 'Letzte Last', 'Riesenfäller', 'Hammer der Berge'],
+    intelligenz: ['Geduld der Steine', 'Auge des Berges', 'Scharfe Bruchkante', 'Ins Rollen kommen', 'Gefangene Beute', 'Diamantspitze', 'Zwillingsschlag'],
+    flaeche: ['Splitterwurf', 'Schotterregen', 'Breiter Einschlag', 'Zweiter Brocken', 'Lawine', 'Bergkraft', 'Drei Gipfel'],
+    kontrolle: ['Schwerer Staub', 'Zäher Schlamm', 'Tiefer Morast', 'Versunkene Beute', 'Dumpfer Schlag', 'Fester Griff', 'Schwerer Boden'],
+  },
+  special: [
+    { id: 'felsbrecher', name: 'Felsbrecher', nodes: { R: ['Schwerer Schlag', { rock: 1, rockDmg: 1.1 }],
+      A1: ['Mehr Gewicht', { rockDmg: .45 }], A2: ['Kolossbrecher', { rockBoss: .35 }], A3: ['Zermalmen', { rockDmg: .7 }],
+      B1: ['Spitzer Fels', { rockPen: .25 }], B2: ['Zertrümmerte Rüstung', { rockArmor: .18 }], B3: ['Obsidiankern', { rockPen: .3 }],
+      C1: ['Benommen', { rockStun: .3 }], C2: ['Schneller Griff', { rockHits: 1 }], C3: ['Niederschlag', { rockStun: .35 }],
+      M: ['Titanenarm', { rockDmg: .7, rockArmor: .1 }], END: ['Weltenbrecher', { rockEnd: 1 }] } },
+    { id: 'erschuetterung', name: 'Erschütterung', nodes: { R: ['Bebender Einschlag', { shake: 1, shakeDmg: .186, shakeRadius: 1 }],
+      A1: ['Harte Stöße', { shakeDmg: .074 }], A2: ['Rissige Panzer', { shakeArmor: .18 }], A3: ['Berstender Boden', { shakeDmg: .112 }],
+      B1: ['Weite Wellen', { shakeRadius: .25 }], B2: ['Zurückgeworfen', { shakeKnock: .2 }], B3: ['Lange Wellen', { shakeRadius: .35 }],
+      C1: ['Wankende Beine', { shakeSlow: .14 }], C2: ['Dröhnen', { shakeStun: .15 }], C3: ['Schwere Schritte', { shakeSlow: .14 }],
+      M: ['Epizentrum', { shakeDmg: .093, shakeRadius: .2 }], END: ['Nachbeben', { shakeEnd: 1 }] } },
+    { id: 'erdspalte', name: 'Erdspalte', nodes: { R: ['Aufklaffende Erde', { rift: 1, riftChance: .18, riftDur: .9 }],
+      A1: ['Häufige Risse', { riftChance: .08 }], A2: ['Ausgeliefert', { riftVuln: .16 }], A3: ['Brüchiger Grund', { riftChance: .1 }],
+      B1: ['Tiefe Spalte', { riftDur: .3 }], B2: ['Riesenfalle', { riftBoss: .5 }], B3: ['Fester Schluss', { riftDur: .4 }],
+      C1: ['Quetschung', { riftDmg: .5 }], C2: ['Breiter Riss', { riftArea: .4 }], C3: ['Mahlende Kanten', { riftDmg: .8 }],
+      M: ['Schlund der Tiefe', { riftChance: .08, riftDur: .3 }], END: ['Umarmung der Erde', { riftEnd: 1 }] } },
+    { id: 'erdbeben', name: 'Erdbeben', nodes: { R: ['Erstes Beben', { tremor: 1, tremorDmg: .168, tremorRadius: 1.3, tremorDur: 3 }],
+      A1: ['Starkes Beben', { tremorDmg: .054 }], A2: ['Erster Stoß', { tremorStun: .5 }], A3: ['Zorn der Tiefe', { tremorDmg: .084 }],
+      B1: ['Weites Beben', { tremorRadius: .3 }], B2: ['Unruhige Erde', { tremorCd: .15 }], B3: ['Kontinentalstoß', { tremorRadius: .4 }],
+      C1: ['Schwankender Boden', { tremorSlow: .18 }], C2: ['Anhaltendes Beben', { tremorDur: 1.2 }], C3: ['Kein Halt', { tremorSlow: .15 }],
+      M: ['Plattenbruch', { tremorDmg: .072, tremorCd: .14 }], END: ['Ende der Berge', { tremorEnd: 1 }] } },
+  ],
+};

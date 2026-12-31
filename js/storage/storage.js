@@ -4,23 +4,27 @@ import { TREE_IDS, getTree, CENTER } from '../skills/build.js';
 import { TASKS } from '../../data/tasks.js';
 import { LEVEL_BY_ID } from '../../data/levels.js';
 import { TOWERS } from '../../data/towers.js';
+import { SPECS, SUPPORT } from '../../data/support.js';
+import { migrateProfile, retireRun } from './migrate.js';
 import { RUN_VERSION } from '../gameplay/simulation.js';
 
-export const PROFILE_VERSION = 1;
+export const PROFILE_VERSION = 3;
 export const MODES = ['campaign', 'endless', 'random', 'challenge'];
 const PRE = 'ed2:';
 
 export const DEFAULT_SETTINGS = { music: 0.5, sfx: 0.7, mute: false, quality: 'auto', motion: 'auto', colorblind: false, font: 1, buttons: 1, confirmBuild: true, numbers: true, grid: false, autosave: 20 };
-const EMPTY_STATS = () => ({ kills: 0, bosses: 0, armored: 0, crits: 0, towers: 0, upgrades: 0, maxLevel: 0, types: [], waves: 0, interest: 0, perfect: 0, wins: 0, games: 0, endlessBest: 0, randomWins: 0 });
+const EMPTY_STATS = () => ({ kills: 0, bosses: 0, armored: 0, crits: 0, towers: 0, upgrades: 0, maxLevel: 0, types: [], waves: 0, elites: 0, worldBosses: 0, perfect: 0, wins: 0, games: 0, endlessBest: 0, randomWins: 0 });
 
 export function newProfile(name, emblem = 'fire') {
-  return { v: PROFILE_VERSION, id: Date.now().toString(36) + Math.floor(Math.random() * 1e6).toString(36), name, emblem, created: Date.now(), played: Date.now(), sp: 5, spEarned: 5, spSpent: 0, skills: {}, stars: {}, cleared: {}, challenges: {}, records: {}, tasks: {}, settled: [], stats: EMPTY_STATS(), story: [], settings: { ...DEFAULT_SETTINGS } };
+  return { v: PROFILE_VERSION, id: Date.now().toString(36) + Math.floor(Math.random() * 1e6).toString(36), name, emblem, created: Date.now(), played: Date.now(), sp: 5, spEarned: 5, spSpent: 0, skills: {}, stars: {}, cleared: {}, challenges: {}, records: {}, tasks: {}, settled: [], stats: EMPTY_STATS(), story: [], bestiary: {}, seenVersion: null, settings: { ...DEFAULT_SETTINGS }, notice: null };
 }
 
+const cleanNotice = (n) => ({ kind: 'v3', paid: num(n.paid), refund: num(n.refund), nodes: num(n.nodes), rows: (Array.isArray(n.rows) ? n.rows : []).slice(0, 20).map((r) => ({ from: String(r.from).slice(0, 60), to: String(r.to).slice(0, 80), paid: num(r.paid), kept: num(r.kept) })), runs: (Array.isArray(n.runs) ? n.runs : []).slice(0, 4).map((r) => ({ name: String(r.name).slice(0, 60), wave: num(r.wave), sp: num(r.sp) })) });
 const num = (v, d = 0, min = 0, max = 1e12) => (Number.isFinite(v) ? Math.min(max, Math.max(min, v)) : d);
 const obj = (v) => (v && typeof v === 'object' && !Array.isArray(v) ? v : {});
 /** Prüft und bereinigt ein Profil. Gibt null zurück, wenn es unbrauchbar ist. */
 export function validateProfile(raw) {
+  raw = migrateProfile(raw);
   if (!raw || typeof raw !== 'object' || typeof raw.id !== 'string' || typeof raw.name !== 'string') return null;
   if (!Number.isInteger(raw.v) || raw.v > PROFILE_VERSION || raw.v < 1) return null;
   const p = newProfile(raw.name.slice(0, 20) || 'Spieler', TOWERS[raw.emblem] ? raw.emblem : 'fire');
@@ -40,16 +44,21 @@ export function validateProfile(raw) {
   if (Array.isArray(raw.story)) p.story = raw.story.filter((x) => typeof x === 'string').slice(0, 100);
   for (const k in p.stats) p.stats[k] = k === 'types' ? (Array.isArray(raw.stats?.types) ? raw.stats.types.filter((x) => TOWERS[x]) : []) : num(raw.stats?.[k]);
   for (const k in DEFAULT_SETTINGS) if (typeof raw.settings?.[k] === typeof DEFAULT_SETTINGS[k]) p.settings[k] = raw.settings[k];
+  for (const k of Object.keys(obj(raw.bestiary))) if (/^[a-z]+:\d+$/.test(k)) p.bestiary[k] = 1;
+  if (typeof raw.seenVersion === 'string') p.seenVersion = raw.seenVersion.slice(0, 20);
+  if (raw.notice?.kind === 'v3') p.notice = cleanNotice(raw.notice);
   return p;
 }
+/** Supporttürme: Spezialisierung passend zur Stufe, Restzeiten gültig. */
+const okSupport = (t) => !TOWERS[t.type].support || ((t.focus === null || !!SPECS[t.focus]) && (t.lv >= SUPPORT.specLevel ? !!SPECS[t.spec] : t.spec === null) && t.locked === (t.lv >= SUPPORT.lockLevel) && ['pa', 'pc', 'ba', 'bc'].every((k) => Number.isFinite(t[k])));
 export function validateRun(raw) {
   const c = raw?.cfg, s = raw?.state;
   if (!c || !s || s.v !== RUN_VERSION || !MODES.includes(c.mode) || typeof c.runId !== 'string' || !c.map) return null;
   if (!['break', 'wave'].includes(s.phase)) return null;
   for (const k of ['gold', 'hp', 'maxHp', 'wave', 'tick', 'countdown', 'rng', 'nextId']) if (!Number.isFinite(s[k])) return null;
   const n = c.map.w * c.map.h, inMap = (i) => Number.isInteger(i) && i >= 0 && i < n;
-  if (![s.towers, s.enemies, s.projectiles, s.zones, s.queue].every(Array.isArray) || !s.stats) return null;
-  if (!s.towers.every((t) => TOWERS[t.type] && inMap(t.c) && t.lv >= 1 && t.lv <= 15 && Number.isFinite(t.inv))) return null;
+  if (![s.towers, s.enemies, s.projectiles, s.zones, s.queue, s.hazards].every(Array.isArray) || !s.stats) return null;
+  if (!s.towers.every((t) => TOWERS[t.type] && inMap(t.c) && t.lv >= 1 && t.lv <= 15 && Number.isFinite(t.inv) && okSupport(t))) return null;
   if (!s.enemies.every((e) => inMap(e.c) && Number.isFinite(e.hp) && Number.isFinite(e.max))) return null;
   return raw;
 }
@@ -65,13 +74,24 @@ export class Store {
 
   index() { const i = this.read('index'); return i && Array.isArray(i.list) ? { list: i.list.filter((x) => typeof x === 'string'), last: i.last || null } : { list: [], last: null }; }
   profiles() { return this.index().list.map((id) => this.loadProfile(id)).filter(Boolean); }
-  loadProfile(id) { return validateProfile(this.read('p:' + id)) || validateProfile(this.read('p:' + id + ':bak')); }
+  /** Lädt ein Profil. Ältere Formate werden einmalig umgestellt und sofort gespeichert; das Original bleibt als Sicherung liegen. */
+  loadProfile(id) {
+    const old = this.read('p:' + id);
+    if (old && old.v < PROFILE_VERSION) {
+      if (!this.get(`p:${id}:v${old.v}`)) this.write(`p:${id}:v${old.v}`, old);
+      const p = validateProfile(old); if (!p) return null;
+      const rows = []; for (const m of MODES) { const r = retireRun(p, this.read(`run:${id}:${m}`)); if (r) { if (r.sp >= 0) rows.push(r); this.deleteRun(id, m); } }
+      if (rows.length) p.notice = { ...(p.notice || { kind: 'v3', paid: 0, refund: 0, nodes: 0, rows: [] }), runs: rows };
+      this.write('p:' + id, p); return p;
+    }
+    return validateProfile(this.read('p:' + id)) || validateProfile(this.read('p:' + id + ':bak'));
+  }
   saveProfile(p) {
     const i = this.index(); if (!i.list.includes(p.id)) i.list.push(p.id); i.last = p.id; p.played = Date.now();
     const old = this.get('p:' + p.id); if (old && this.read('p:' + p.id)) this.set('p:' + p.id + ':bak', old);
     return this.write('p:' + p.id, p) && this.write('index', i);
   }
-  deleteProfile(id) { const i = this.index(); i.list = i.list.filter((x) => x !== id); if (i.last === id) i.last = i.list[0] || null; this.write('index', i); this.del('p:' + id); this.del('p:' + id + ':bak'); for (const m of MODES) this.deleteRun(id, m); }
+  deleteProfile(id) { const i = this.index(); i.list = i.list.filter((x) => x !== id); if (i.last === id) i.last = i.list[0] || null; this.write('index', i); this.del('p:' + id); this.del('p:' + id + ':bak'); for (const v of [1, 2]) this.del(`p:${id}:v${v}`); for (const m of MODES) this.deleteRun(id, m); }
 
   saveRun(pid, sim, view = null) { return this.write(`run:${pid}:${sim.cfg.mode}`, { cfg: sim.cfg, state: sim.snapshot(), view, at: Date.now() }); }
   loadRun(pid, mode, profile = null) { const r = validateRun(this.read(`run:${pid}:${mode}`)); return r && !(profile && profile.settled.includes(r.cfg.runId)) ? r : null; }

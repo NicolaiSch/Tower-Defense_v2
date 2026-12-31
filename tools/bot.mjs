@@ -14,8 +14,10 @@ export function spendSkills(sp, ids) {
   }
   return skills;
 }
-export const BOT_ORDER = ['fire', 'nature', 'ice', 'lightning', 'power', 'fire', 'wind', 'tempo', 'lightning', 'nature', 'crit', 'fire', 'ice', 'lightning', 'nature', 'wind'];
-
+export const BOT_ORDER = ['fire', 'lightning', 'earth', 'ice', 'support', 'fire', 'earth', 'support', 'lightning', 'fire', 'support', 'earth', 'ice', 'lightning'];
+/** Baureihenfolge bei eingeschränkter Turmauswahl: drei Angriffstürme je Supportturm. */
+export const orderFor = (allowed) => (allowed ? allowed.flatMap((t) => (TOWERS[t].support ? [t] : [t, t, t])) : BOT_ORDER);
+export const BOT_SPECS = ['kraft', 'tempo'];
 export function playBot(cfg, skills = {}, { maxTicks = 30 * 60 * 40, order = BOT_ORDER, onTick } = {}) {
   const sim = new Simulation(cfg, skills), seq = order.filter((t) => sim.allowed.includes(t)); let bi = 0;
   const score = (cell, r) => { const [x, y] = sim.grid.xy(cell); let n = 0; for (const rt of sim.routes()) for (const c of rt) { const [a, b] = sim.grid.xy(c); if ((a - x) ** 2 + (b - y) ** 2 <= r * r) n++; } return n; };
@@ -29,7 +31,7 @@ export function playBot(cfg, skills = {}, { maxTicks = 30 * 60 * 40, order = BOT
         for (let c = 0; c < sim.grid.cells.length; c++) {
           if (!sim.grid.buildable(c) || onRoute.has(c)) continue;
           const [x, y] = sim.grid.xy(c);
-          const v = sup ? s.towers.filter((t) => !TOWERS[t.type].support && Math.hypot(t.x - x - .5, t.y - y - .5) <= 2.3).length : score(c, 2.6);
+          const v = sup ? s.towers.filter((t) => !TOWERS[t.type].support && Math.hypot(t.x - x - .5, t.y - y - .5) <= 2).length : score(c, 2.6);
           if (v > bs && sim.canPlace(type, c).ok) { bs = v; best = c; }
         }
         if (best < 0) { bi = -1; continue; }
@@ -38,7 +40,7 @@ export function playBot(cfg, skills = {}, { maxTicks = 30 * 60 * 40, order = BOT
       const t = s.towers.filter((x) => x.lv < 15).sort((a, b) => a.lv - b.lv || b.dmg - a.dmg)[0];
       if (!t) return;
       if (t.lv > 2 && t.up.damage < t.lv - 2) { if (!sim.upgrade(t.id, 'damage').ok) return; continue; }
-      if (!sim.levelUp(t.id).ok) return;
+      if (!sim.levelUp(t.id, { spec: BOT_SPECS[t.id % 2], confirm: true }).ok) return;
     }
   };
   while (!sim.over && sim.s.tick < maxTicks) { if (sim.s.tick % 45 === 0) act(); sim.step(); sim.drain(); onTick?.(sim); if (sim.s.phase === 'break' && sim.s.countdown > 1 && sim.s.wave > 0) sim.s.countdown = 1; }

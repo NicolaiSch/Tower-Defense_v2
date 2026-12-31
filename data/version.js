@@ -1,0 +1,17 @@
+// Zentrale Versionsdefinition des Spiels. Das Speicherformat hat eine eigene Nummer (js/storage/storage.js).
+export const VERSION = '3.0.0';
+export const RELEASED = '2026-12-31';
+const S = { neu: 'Neue Funktionen', tuerme: 'Türme und Skilltrees', design: 'Design', balance: 'Balancing', fehler: 'Fehlerbehebungen', weg: 'Entfernt' };
+export const SECTION_NAMES = S;
+// Neueste Version zuerst. CHANGELOG.md wird daraus erzeugt: npm run changelog
+export const RELEASES = [
+  { v: '3.0.0', date: '2026-12-31', title: 'Fünf Türme, echte Bosskämpfe, Bestiarium', short: ['Naturturm wird zum Erdturm, Eis zum Wasser-/Eisturm, der Windturm entfällt.', 'Weltbosse kämpfen in vier Phasen und kündigen gefährliche Fähigkeiten an.', 'Bestiarium, Gegnerdetails und eine genauere Wellenvorschau.', 'Kompakte Skilltrees mit 83 Knoten je Turm. Alte Skillpunkte bleiben vollständig erhalten.'],
+    neu: ['Bestiarium mit 111 Einträgen samt Werten, Schwächen und Tipps', 'Gegner antippen zeigt Leben, Rüstung, Resistenzen und aktive Wirkungen', 'Bossanzeige mit Phase, Schild und Vorwarnung', 'Minibosse, Zwischenbosse und Elitegegner', 'Elf Wellenarten; die Vorschau nennt Anzahl, Schwächen und Angriffspunkte', 'Weggabelungen, Höhenplätze mit 15 % mehr Reichweite, Abgründe, Gebirge und Ruinen', 'Schaltfläche für die Gesamtkarte, ausblendbare Turmleiste', 'Geschätzte Spieldauer, Startgold und empfohlener Schwierigkeitsgrad vor jedem Level', 'Versionsanzeige und diese Übersicht'],
+    tuerme: ['Fünf Turmarten: Feuer, Blitz, Wasser/Eis, Erde und Support', 'Erdturm mit Felsbrecher, Erschütterung, Erdspalte und Erdbeben', 'Blitzturm greift sehr schnell mit leichten Treffern an', 'Universeller Supportturm mit vier Spezialisierungen', '415 statt 2.232 Turmknoten, jeder mit spürbarer Wirkung', 'Eigene Kostenentwicklung je Turmart'],
+    design: ['Dunkles Fantasy-Design mit Gold, Bronze und Runen', 'Erkennbare Turmsilhouetten in neuen Elementfarben', 'Skillkarte mit Fähigkeitssymbolen', 'Reichweite als Zahl im Kreis, Vergleich beim Aufwerten'],
+    balance: ['Jedes Level ist auf Anfänger ohne Skills schaffbar', 'Schwierigkeitsgrade wachsen mit der Kraft der Skilltrees', 'Elementschwächen und individuelle Kontrollresistenzen', 'Skillkosten und Belohnungen gemeinsam neu abgestimmt', 'Flächentreffer erfassen höchstens fünf Gegner, Wellen acht'],
+    fehler: ['Festhalten und Einfrieren konnten die Immunität umgehen und Gegner dauerhaft stoppen', 'Verlangsamungen haben jetzt eine einheitliche Höchstgrenze', 'Kurze Level lohnten sich beim Wiederholen mehr als lange'],
+    weg: ['Windturm und Naturturm', 'Goldzinsen samt Aufgabe und Sonderregel', 'Alle vollständigen Turmabschaltungen durch Bosse'] },
+  { v: '2.1.0', date: '2026-12-31', title: 'Universeller Supportturm', short: ['Vier Supporttürme wurden zu einem Turm mit vier Spezialisierungen.'], neu: ['Schwerpunkt ab Stufe 2, Spezialisierung ab Stufe 3, endgültig ab Stufe 10', 'Impulse und eigene Endfähigkeiten je Spezialisierung'], tuerme: ['Auren stapeln vollständig additiv'], balance: ['Krit-Chance über 100 % wird zu kritischem Schaden'] },
+  { v: '2.0.0', date: '2026-12-31', title: 'Neuaufbau', short: ['Komplett neu gebautes Spiel mit 100 Kampagnenleveln und vier Spielmodi.'], neu: ['100 Hauptlevel und 30 Bonuslevel in zehn Welten', 'Endlosmodus, Zufallsmodus und Herausforderungen', 'Dauerhafte Skilltrees, Profile und automatisches Speichern', 'Installierbar und offline spielbar'] },
+];

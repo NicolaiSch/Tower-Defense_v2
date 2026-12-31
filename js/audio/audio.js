@@ -57,10 +57,12 @@ export class AudioEngine {
       fire: () => { this.hiss(t, .22, .13, 700 * r, S, 'lowpass', 1, 180); this.tone(170 * r, t, .16, 'sawtooth', .05, S, { to: 70, lp: 700 }); },
       ice: () => { this.tone(1700 * r, t, .13, 'triangle', .06, S, { to: 900 }); this.tone(2600 * r, t + .02, .1, 'sine', .035, S); },
       lightning: () => { this.hiss(t, .1, .14, 3400 * r, S, 'highpass'); this.tone(900 * r, t, .11, 'square', .035, S, { to: 110 }); },
-      nature: () => { this.tone(420 * r, t, .07, 'triangle', .09, S, { to: 210 }); this.hiss(t, .06, .06, 2100, S); },
-      wind: () => this.hiss(t, .15, .1, 950 * r, S, 'bandpass', 2.2, 2300),
+      earth: () => { this.tone(88 * r, t, .2, 'sine', .3, S, { to: 42 }); this.hiss(t, .13, .16, 420, S); },
+      bosswarn: () => { this.tone(330, t, .22, 'sawtooth', .07, S, { to: 247 }); this.tone(330, t + .26, .22, 'sawtooth', .07, S, { to: 247 }); },
+      phase: () => { this.tone(110, t, .9, 'sawtooth', .14, S, { to: 55 }); this.hiss(t, .7, .14, 700, S); this.tone(440, t + .1, .6, 'triangle', .08, S, { to: 220 }); },
       blast: () => { this.hiss(t, .32, .16, 420, S, 'lowpass', 1, 80); this.tone(95, t, .26, 'sine', .16, S, { to: 38 }); },
       nova: () => { this.tone(280, t, .55, 'triangle', .09, S, { to: 880 }); this.hiss(t, .5, .1, 500, S, 'bandpass', 1, 2800); },
+      pulse_kraft: () => this.tone(150, t, .45, 'sawtooth', .06, S, { to: 300, lp: 900, att: .05 }), pulse_tempo: () => [0, 1, 2].forEach((i) => this.tone(1100 + i * 90, t + i * .07, .06, 'triangle', .05, S)), pulse_krit: () => { this.tone(1500, t, .3, 'sine', .05, S, { to: 2200 }); this.tone(1505, t + .1, .3, 'sine', .04, S); }, pulse_reichweite: () => this.tone(720, t, .7, 'sine', .06, S, { to: 690, att: .03 }),
       crit: () => this.tone(1250 * r, t, .1, 'square', .025, S, { to: 1900 }), cc: () => this.tone(2100 * r, t, .14, 'sine', .04, S, { to: 1300 }),
       death: () => { this.tone(300 * r, t, .13, 'triangle', .07, S, { to: 90 }); this.tone(1320, t + .03, .07, 'sine', .03, S); },
       bossdeath: () => { this.hiss(t, 1.3, .25, 500, S, 'lowpass', 1, 50); [0, 4, 7, 12, 16].forEach((n, i) => this.tone(NOTE(57 + n), t + .15 + i * .1, .9, 'triangle', .1, S)); },
@@ -74,5 +76,5 @@ export class AudioEngine {
       click: () => this.tone(620, t, .045, 'sine', .05, S), error: () => this.tone(180, t, .16, 'square', .05, S, { to: 130, lp: 700 }), won: () => [0, 4, 7, 12, 7, 12, 16].forEach((n, i) => this.tone(NOTE(60 + n), t + i * .13, .9, 'triangle', .11, S)), lost: () => [0, -2, -5, -9].forEach((n, i) => this.tone(NOTE(57 + n), t + i * .26, 1, 'triangle', .11, S)),
     })[name]?.();
   }
-  events(list) { for (const e of list) { if (e.t === 'shot') { if (!(e.type in { power: 1, tempo: 1, crit: 1, range: 1 })) this.play(e.type, .07); } else if (e.t === 'dmg') { if (e.crit) this.play('crit', .12); } else if (e.t === 'blast') { if (e.big) this.play('blast', .15); } else if (e.t === 'level') this.play(e.evo ? 'evolve' : 'level'); else if (e.t === 'wave') this.play(e.boss ? 'boss' : 'wave'); else if (['nova', 'cc', 'death', 'bossdeath', 'bossability', 'crystal', 'build', 'upgrade', 'sell', 'waveend', 'won', 'lost'].includes(e.t)) this.play(e.t, e.t === 'cc' ? .15 : .08); } }
+  events(list) { for (const e of list) { if (e.t === 'shot') { this.play(e.type, .07); } else if (e.t === 'dmg') { if (e.crit) this.play('crit', .12); } else if (e.t === 'blast') { if (e.big) this.play('blast', .15); } else if (e.t === 'level') this.play(e.evo ? 'evolve' : 'level'); else if (e.t === 'pulse') this.play('pulse_' + e.spec, .4); else if (e.t === 'wave') this.play(e.boss ? 'boss' : 'wave'); else if (['nova', 'cc', 'death', 'bossdeath', 'bossability', 'bosswarn', 'phase', 'crystal', 'build', 'upgrade', 'sell', 'waveend', 'won', 'lost'].includes(e.t)) this.play(e.t, e.t === 'cc' ? .15 : .08); } }
 }

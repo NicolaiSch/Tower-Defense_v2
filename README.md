@@ -1,8 +1,8 @@
 # Elemental Defense
 
-Tower-Defense-Browserspiel für Smartphone, Tablet und Desktop. HTML5, CSS und JavaScript (ES-Module), Canvas 2D, Web Audio. Keine Bibliotheken, kein Backend, kein Build-Schritt.
+Tower-Defense-Browserspiel im dunklen Fantasy-Stil für Smartphone, Tablet und Desktop. HTML5, CSS, JavaScript (ES-Module), Canvas 2D, Web Audio. Keine Bibliotheken, kein Backend, kein Build-Schritt. Aktuelle Version: siehe `data/version.js` und [CHANGELOG.md](CHANGELOG.md).
 
-**Umfang:** 9 Turmarten mit je 15 Stufen · 2.232 Turm-Skillknoten plus 36 für den Kristall · 100 Kampagnenlevel in 10 Welten · 30 Bonuslevel · Endlos-, Zufalls- und Herausforderungsmodus (60 Stufen) · 5 Schwierigkeitsgrade · mehrere Profile.
+**Umfang:** 4 Angriffsturmarten und 1 Supportturm mit je 15 Stufen · 415 Turm-Skillknoten (83 je Turm) plus 36 für den Kristall · 100 Kampagnenlevel in 10 Welten · 30 Bonuslevel · Endlos-, Zufalls- und Herausforderungsmodus · 10 Weltbosse, 10 Zwischenbosse, 10 Minibosse · Bestiarium mit 111 Einträgen.
 
 ## Lokal starten
 
@@ -10,95 +10,125 @@ ES-Module laufen nicht per Doppelklick auf `index.html`. Es braucht einen einfac
 
 ```bash
 node tools/serve.mjs          # http://localhost:8080
-# oder
-python3 -m http.server 8080
+python3 -m http.server 8080   # Alternative
 ```
 
 ## Auf GitHub Pages veröffentlichen
 
-1. Den **Inhalt** dieses Ordners in das Repository hochladen, sodass `index.html` ganz oben liegt. Das Paket hat weniger als 100 Dateien und passt damit in einen Upload über die GitHub-Webseite („Add file“ → „Upload files“, alle Dateien und Ordner hineinziehen).
-2. **Settings → Pages → Deploy from a branch**, Branch `main`, Ordner `/ (root)`, speichern.
+1. Den **Inhalt** dieses Ordners in das Repository hochladen, sodass `index.html` ganz oben liegt. Das Paket hat weniger als 100 Dateien und passt in einen Upload („Add file“ → „Upload files“).
+2. **Settings → Pages → Deploy from a branch**, Branch `main`, Ordner `/ (root)`.
 3. Nach ein bis zwei Minuten läuft das Spiel unter `https://<konto>.github.io/<repository>/`.
 
-Alle Pfade sind relativ, ein Unterpfad ist deshalb kein Problem. Auf dem Smartphone lässt sich die Seite über „Zum Startbildschirm hinzufügen“ wie eine App installieren und danach auch ohne Netz spielen.
+Alle Pfade sind relativ. Nach einem Update zeigt der Browser die neue Version beim nächsten Laden mit Netz.
 
 ## Tests und Werkzeuge
 
-Benötigt Node.js 22 oder neuer, keine Installation von Paketen.
+Node.js 22 oder neuer, keine Paketinstallation.
 
 | Befehl | Zweck |
 |---|---|
-| `npm test` | Alle automatischen Tests (`node --test`) |
-| `npm run balance` | Reserve des automatischen Spielers je Level |
-| `node tools/calibrate.mjs` | Gegnerleben je Karte neu abstimmen, schreibt `data/calibration.js` |
-| `npm run svg` | Alle Turm- und Gegnergrafiken als SVG-Dateien ausgeben |
+| `npm test` | Alle automatischen Tests |
+| `npm run simulate` | 13 Balancing-Szenarien |
+| `npm run balance` | Kampagne × Skillstand × Schwierigkeit |
+| `npm run calibrate` | Gegnerleben je Karte neu abstimmen, schreibt `data/calibration.js` |
+| `npm run changelog` | `CHANGELOG.md` aus `data/version.js` erzeugen |
+| `npm run svg` | Alle Grafiken als SVG-Dateien ausgeben |
 
-Die Tests prüfen unter anderem für **jeden Effekt jedes Turms**, dass er den Spielverlauf tatsächlich verändert.
+Ergebnisse und Begründungen stehen in [BALANCING.md](BALANCING.md), der Umsetzungsstand in [CHECKLISTE.md](CHECKLISTE.md).
 
 ## Projektstruktur
 
 ```
-data/            Spieldaten, ohne Logik
-  balance.js       Wirtschaft, Turmwerte, Skillkosten, Belohnungen, Schwierigkeiten
-  waves.js         Wellenstärke und Kampfgold
-  calibration.js   automatisch erzeugter Ausgleich je Karte
-  towers.js  enemies.js  worlds.js  levels.js  modes.js  tasks.js  objectives.js
-  skilltrees/      eine Datei je Turm, crystal.js, general.js (gemeinsame Zweige)
-js/
-  core/            Spielschleife mit festen Schritten, Zufall, Hilfen
-  pathfinding/     Raster, Flussfeld, Kartengenerator
-  gameplay/        Simulation, Kampf, Wellen, Modi, Belohnungen (ohne DOM)
-  towers/  enemies/  skills/
-  rendering/       Renderer, Landschaften, SVG-Grafiken, Zwischenspeicher
-  audio/           prozedurale Musik und Effekte
-  storage/         Profile und Spielstände
-  ui/              Bildschirme, Skillkarte, Partie-Oberfläche
+data/            Spieldaten ohne Logik
+  version.js       Spielversion und Texte für „Was ist neu?“
+  balance.js       Wirtschaft, Grenzen, Skillkosten, Belohnungen, Schwierigkeitsgrade
+  towers.js support.js            Turmwerte, Kosten, Supportturm
+  enemies.js bosses.js bestiary.js Gegner, Elementprofile, Bosse, Umgebungseffekte, Texte
+  waves.js calibration.js          Wellenstärke, Wellenarten, Ausgleich je Karte
+  worlds.js levels.js modes.js tasks.js objectives.js
+  skilltrees/      eine Datei je Turm, crystal.js, general.js
+js/core pathfinding gameplay towers enemies skills    Simulation ohne DOM
+js/rendering audio storage ui main.js                 Darstellung, Ton, Speicherung, Oberfläche
+css/             main, skilltree, fantasy-ui, mobile
 tests/  tools/
 ```
 
-Die Simulation kennt weder Canvas noch DOM. Ihr Zustand ist reines JSON; dadurch lässt sich eine Partie exakt speichern und fortsetzen.
+Der Simulationszustand ist reines JSON, deshalb lässt sich eine Partie exakt speichern und fortsetzen.
 
-## Spielregeln im Überblick
+## Regeln
 
-- **Stufen:** 1 bis 15, ab Stufe 8 weiterentwickelte Form. Kosten steigen je Stufe um 17 %.
-- **Einzelverbesserungen:** Schaden +8 %, Tempo +5 %, Reichweite +3 % je Rang; höchstens so viele Ränge wie Turmstufen.
-- **Gleiche Auren:** stärkste 100 %, zweite 50 %, dritte 25 %, weitere 0 %. Verschiedene Auren addieren sich. Supporttürme verstärken andere Supporttürme nur durch „Netz der Macht“, „Vernetzter Blick“ und „Netz der Ferne“, und zwar einmalig aus den Grundwerten.
-- **Verkauf:** 75 % aller tatsächlich gezahlten Kosten.
-- **Zinsen:** 6 % nach jeder Welle, höchstens 20 + 3 × Wellennummer.
-- **Kontrolle:** Nach jedem Festhalten folgt eine Immunität. Bei Bossen wirken Festhalten zu 30 % und Rückstoß zu 25 %, Verlangsamung höchstens 40 %.
-- **Skillpunkte** werden am Partieende verbucht, je Partie genau einmal.
+- **Stufen:** 1 bis 15. Ab Stufe 8 weiterentwickelte Form (Support ab 10); dieser Schritt kostet das 1,5-Fache.
+- **Einzelverbesserungen:** Schaden +8 %, Tempo +5 %, Reichweite +3 % je Rang. Höchstens so viele Ränge wie Turmstufen.
+- **Verkauf:** 75 % aller gezahlten Bau-, Aufwertungs- und Wechselkosten.
+- **Gold:** nur durch besiegte Gegner und abgeschlossene Wellen, dazu ein kleiner Bonus für früh gestartete Wellen. Keine Zinsen.
+- **Startgold:** Grundbetrag + Eingänge und Wege + Kartengröße + Level, mal Faktor des Schwierigkeitsgrads (`Simulation.startGold`).
+- **Schadensreihenfolge:** Rüstung → Elementresistenz oder -schwäche → Verwundbarkeit → Schutzwirkungen → Energieschild → Leben. Jede Stufe wirkt genau einmal.
+- **Höhenplätze:** +15 % Angriffsreichweite, kein Einfluss auf Auren.
+- **Krit-Chance über 100 %:** Jeder überschüssige Prozentpunkt erhöht den kritischen Schaden um einen Prozentpunkt.
+- **Bosse:** Phasen gehen nie zurück. Fähigkeiten mit Abklingzeit werden vorher angekündigt. Umgebungsfelder schwächen Türme höchstens auf 60 % Tempo und verschwinden nach 5 bis 6 s.
 
-## Skillknoten ergänzen
+### Supportturm
 
-Ein Zweig in `data/skilltrees/<turm>.js` besteht aus Wurzel, Pfaden, Meisterschaften und Endfähigkeit:
+| Stufe | Wirkung |
+|---|---|
+| 1 | Vier Grundboni, bleiben immer aktiv |
+| 2 | Vorläufiger Schwerpunkt, kostenlos änderbar |
+| 3 | Pflichtauswahl: Kraft, Tempo, Krit oder Reichweite |
+| 4–9 | Spezialbonus wächst; Wechsel kostet Baukosten × (0,4 + 0,12 × Stufe) |
+| 10 | Endgültig nach Bestätigung, neue Form, Impulse möglich |
+| 11–15 | Spezialbonus und Impulse wachsen weiter |
 
-```js
-{ id: 'verbrennung', name: 'Verbrennung',
-  root: ['Entzünden', { burn: 1, burnDmg: .15, burnDur: 3 }],   // schaltet die Fähigkeit frei
-  A: ['Heißere Flammen', 'burnDmg', .02, .005],                 // Name, Effekt, Startwert, Zuwachs je Knoten
-  // B, C, D, E, F ebenso
-  M1: ['Phosphorherz', { burnDmg: .08, burnDur: 1 }], M2: [...],
-  END: ['Ewige Flamme', { burnEnd: 1 }] }
-```
+Alle Auren addieren sich ohne Abschwächung. Supporttürme verstärken einander nicht. Impulse, zusätzlicher Krit-Schaden und Endfähigkeiten brauchen den passenden Skill.
 
-Zahl, Position und Verbindungen der Knoten stehen als `LAYOUTS` und `CROSS` in `js/skills/build.js`, die Kosten in `data/balance.js`. Ein **neuer Effekt** braucht einen Eintrag in `js/skills/effects.js` und seine Auswertung in `js/gameplay/combat.js` (oder `js/towers/stats.js`). `npm test` meldet doppelte IDs, fehlende Verweise, unerreichbare Knoten und wirkungslose Effekte.
+## Inhalte ändern
 
-Knoten-IDs (`fire.verbrennung.A1`) stehen in den Spielständen. Bestehende IDs daher nicht umbenennen.
+**Turm:** `data/towers.js` (Werte, `cost`, `levelCost`, `levelGrowth`, `armorMod`). Danach `npm run calibrate`.
 
-## Türme ergänzen
+**Skillknoten:** In `data/skilltrees/<turm>.js` steht je Knoten `Schlüssel: ['Name', { effekt: wert }]`. Der Aufbau ist fest: allgemein `R → A1–A3 → END` und `R → B1–B2 → END`, speziell `R → A/B/C 1–3 → M → END`. Kosten stehen zentral in `balance.js`.
 
-1. Eintrag in `data/towers.js` und Aufnahme in `ELEMENTS` oder `SUPPORTS`.
-2. Datei in `data/skilltrees/` und Import in `js/skills/build.js` (dort auch die Grundfarbe in `hues`).
-3. Grafik als Funktion in `BODY` in `js/rendering/art-towers.js`, Farbe in `EL_COLOR` im Renderer.
-4. Für Elementtürme eine Trefferfunktion in `ON_HIT` in `js/gameplay/combat.js`.
+**Neue Fähigkeit:** Effekt mit Einheit und Text in `js/skills/effects.js` eintragen, in `js/gameplay/combat.js` auswerten, einem Knoten zuweisen. Die Tests melden Schlüssel ohne Wirkung und ohne Knoten.
 
-Level, Welten, Bosse, Prüfungen und Aufgaben sind reine Dateneinträge. Einzelne Level lassen sich über `OVERRIDES` in `data/levels.js` anpassen.
+**Level:** `OVERRIDES` in `data/levels.js`, z. B. `'w3-4': { waves: 14, map: { len: 60, forks: 1, spawns: 2, high: 6 } }`. Kartenfelder: `type` (`path`/`free`), `w`, `h`, `len`, `spawns`, `forks`, `style`, `obst`, `pads`, `high`.
+
+**Boss:** `data/bosses.js`. Phasen sind `[Lebensschwelle, [Fähigkeiten]]`. Neue Fähigkeiten brauchen einen Eintrag in `BOSS_ABILITIES` und eine Funktion in `js/enemies/enemies.js`.
+
+**Neue Version:** `VERSION` und `RELEASES` in `data/version.js`, Version in `package.json`, Cache-Name in `sw.js` und `js/main.js`, dann `npm run changelog`. Ein Test prüft, dass alles zusammenpasst.
+
+## Speicherformat
+
+`localStorage`, Präfix `ed2:`, jeder Eintrag mit Prüfsumme.
+
+| Schlüssel | Inhalt |
+|---|---|
+| `index` | Profilliste und zuletzt genutztes Profil |
+| `p:<id>` / `p:<id>:bak` | Profil und vorheriger Stand |
+| `p:<id>:v1`, `:v2` | unverändertes Original vor einer Umstellung |
+| `run:<id>:<modus>` | laufende Partie je Spielmodus |
+
+Profilformat 3, Partieformat 3, beide unabhängig von der Spielversion. Wer die Websitedaten im Browser löscht, löscht auch die Spielstände. Profile lassen sich als Datei sichern.
+
+## Migration alter Spielstände
+
+Umstellung beim ersten Laden, genau einmal. Sterne, Fortschritt, Aufgaben, Rekorde, Einstellungen und Kristall-Skills bleiben unverändert.
+
+| Alt | Neu |
+|---|---|
+| Feuer, Blitz | gleich, alle Zweige |
+| Eis | Wasser/Eis, alle Zweige |
+| Natur: allgemeine Zweige | Erde: allgemeine Zweige |
+| Natur: Wurzelfalle / Dornenfeld | Erde: Erdspalte / Erdbeben |
+| Natur: Gift, Wucherung | erstattet |
+| Wind: alles | erstattet |
+| Kraft-, Tempo-, Krit-, Reichweitenturm: allgemeine Zweige | Support: allgemeine Zweige, einmal übernommen |
+| Kraftimpuls / Zeitimpuls / Präzision / Reichweitenimpuls | Support: Kraft / Tempo / Krit / Reichweite |
+| übrige alte Support-Spezialzweige | erstattet |
+
+Ablauf: Erlernte Fähigkeiten zuerst, dann erlernte Endfähigkeiten samt Weg dorthin, dann Verbesserungen bis zur früher im Zweig gezahlten Punktzahl. Der Rest wird frei. Übernommene Knotenkosten plus freie Punkte ergeben immer genau die früher gezahlten Punkte.
+
+**Laufende Partien** alter Versionen lassen sich nicht fortsetzen, weil Karten, Wege, Gegner und Türme neu sind. Sie werden einmalig mit den Skillpunkten ihrer abgewehrten Wellen und besiegten Bosse abgerechnet. Das Spiel erklärt das vor dem ersten Start.
 
 ## Bekannte Einschränkungen
 
-- Spielstände liegen nur im `localStorage` dieses Browsers. Beim Löschen der Websitedaten gehen sie verloren. Ein Profil lässt sich im Profilbildschirm als Datei sichern und wieder einlesen. Laufende Partien sind in der Sicherung nicht enthalten.
-- Je Profil und Spielmodus gibt es eine laufende Partie.
-- Das Balancing wurde mit einem automatischen Spieler abgestimmt, nicht mit vielen Testpersonen. Werte in `data/balance.js` und `data/waves.js` sind bewusst leicht änderbar.
-- Karten der Level werden aus festen Seeds erzeugt, nicht von Hand gezeichnet.
-- Beim Wechsel der App oder des Tabs pausiert die Partie automatisch.
-- Getestet mit Chromium in Smartphone- und Desktopgröße. Safari und Firefox sowie echte Geräte wurden noch nicht geprüft.
+- Automatisch geprüft in Chromium (Desktop und simuliertes Smartphone). Safari, Firefox und echte Geräte sind ungetestet.
+- Balancing beruht auf einem automatischen Spieler, siehe BALANCING.md.
+- Musik und Effekte sind prozedural erzeugt und wurden nicht durch Hörproben abgestimmt.
